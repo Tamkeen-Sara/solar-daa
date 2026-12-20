@@ -1,0 +1,10 @@
+home_id,task,method,seconds,n,minutes_in_series
+House9,build slots (60 min),C1 window sums,0.01755129999946803,8760,525600
+House9,build slots (60 min),C2 pandas resample,0.012322700000368059,8760,525600
+House9,build slots (60 min),C3 prefix sums,0.0034491000114940107,8760,525600
+House9,build slots (15 min),C1 window sums,0.06689990003360435,35040,525600
+House9,build slots (15 min),C2 pandas resample,0.01351969997631386,35040,525600
+House9,build slots (15 min),C3 prefix sums,0.0033927999902516603,35040,525600
+House9,10000 range queries,C1 window sums,1.3021085000073072,10000,525600
+House9,10000 range queries,C2 pandas resample,3.031403450004291,10000,525600
+House9,10000 range queries,C3 prefix sums,0.012385799986077473,10000,525600

@@ -100,8 +100,8 @@ Other choices to confirm:
   `medium_gap_minutes_interpolated`); only gaps above 60 minutes exclude a day.
 - Energy of a movable appliance outside its extracted runs (standby and runs
   shorter than `min_duration_min`) is added to the fixed load, so no energy is lost.
-- Jobs that cross midnight are truncated at the end of their start day (89 such
-  jobs in total, mostly in one home; see `cleaning_report.csv`).
+- Jobs that cross midnight are truncated at the end of their start day (113 such
+  jobs, 89 of them in House9; see `cleaning_report.csv`).
 - `subsidy_proxy` includes the fixed charge difference when a sanctioned load is
   passed; the policy experiment passes each home's sanctioned kW.
 
