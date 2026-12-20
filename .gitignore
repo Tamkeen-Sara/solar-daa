@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.hypothesis/
+*.egg-info/
+data/raw/
+data/processed/
+.env
+CLAUDE_CODE_HANDOFF_*.md

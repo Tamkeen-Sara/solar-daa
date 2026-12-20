@@ -1,0 +1,28 @@
+source_note: "Fill from the current NEPRA domestic tariff notification. Do not guess."
+slab_mode: null            # "incremental" (each slab's units at its own rate) or "whole_bill" (all units at the slab of the total)
+protected:
+  slabs:                   # list of [upper_units, rate_rs_per_kwh]
+    - [100, null]
+    - [200, null]
+  fixed_charge_rs_per_kw:  # by consumption slab, per kW of sanctioned load per month
+    - [100, 200]
+    - [200, 300]
+standard:
+  slabs:
+    - [100, null]
+    - [200, null]
+    - [300, null]
+    - [400, null]
+    - [500, null]
+    - [600, null]
+    - [700, null]
+    - [.inf, null]
+  fixed_charge_rs_per_kw:  # reported range Rs275 to Rs675 per kW; fill exact values per slab
+    - [100, null]
+    - [200, null]
+    - [300, null]
+    - [400, null]
+    - [500, null]
+    - [.inf, null]
+buyback_rs_per_kwh: null   # reported about Rs10 to 11 for new net-billing users
+taxes_and_surcharges: null # optional; if null, bills exclude taxes and the report must say so

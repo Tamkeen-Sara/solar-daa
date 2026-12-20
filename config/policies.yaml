@@ -1,0 +1,7 @@
+scenarios:
+  current:        {L: 200, k: 6}
+  one_month:      {L: 200, k: 1}
+  raised_250:     {L: 250, k: 6}
+  targeted_eligible:     {L: .inf, k: 0}   # income-targeted subsidy, eligible household
+  targeted_ineligible:   {L: 0,    k: 0}   # income-targeted subsidy, not eligible
+main_scenarios: [current, one_month, raised_250]

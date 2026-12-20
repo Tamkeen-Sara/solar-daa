@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "solar-daa"
+version = "0.1.0"
+description = "Solar, battery and load scheduling under Pakistan's 2026 electricity rules (DAA semester project)"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "pandas",
+    "pyarrow",
+    "pvlib",
+    "ruptures",
+    "scikit-learn",
+    "pyyaml",
+    "matplotlib",
+    "requests",
+]
+
+[project.optional-dependencies]
+test = ["pytest", "hypothesis"]
+team = ["pulp", "scikit-optimize"]
+
+[tool.setuptools.packages.find]
+include = ["src*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = ["data: needs the real PRECON files in data/raw/precon"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
