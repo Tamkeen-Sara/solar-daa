@@ -1,81 +1,90 @@
 # Open questions for Part 1
 
-Each item names the file and field it goes into. Items marked **blocking** stop
-an experiment from producing results until they are answered.
+On 2026-12-20 the user asked me to decide the open items myself. Sections 1 to 5
+record those decisions and their reasons, so each one can be checked or reversed.
+Each item names the file and field it affects. Sections 6 onward are defaults
+that still need confirming and the remaining manual steps.
 
-## 1. Tariff values (blocking for all Stage B experiments)
+## 1. Tariff values (decided, please check against the SRO)
 
-Fill these in `config/tariffs.yaml` from the current NEPRA domestic tariff
-notification. Until they are filled, `policy_comparison.py` and `time_stage_b.py`
-stop and print the list of null fields. No rate has been guessed.
+`config/tariffs.yaml` is filled from the domestic A-1 schedule of
+S.R.O. 279(I)/2026 (12 February 2026), as published by two secondary sources
+that agree on every number: bijlibills.com ("NEPRA Tariff 2026 Explained") and
+billasaan.pk (the "GoP variable" column). The SRO PDF itself was not read.
 
-| Field in `config/tariffs.yaml` | What is needed |
-|---|---|
-| `slab_mode` | `incremental` (each slab's units at its own rate) or `whole_bill` (all units at the rate of the slab of the total) |
-| `protected.slabs[0..1]` rate | Protected energy rates in Rs per kWh for 1 to 100 and 101 to 200 units |
-| `protected.fixed_charge_rs_per_kw` | Already Rs200 and Rs300 per kW in the template; please confirm |
-| `standard.slabs[0..7]` rate | Standard energy rates in Rs per kWh for each slab up to above 700 units |
-| `standard.fixed_charge_rs_per_kw[0..5]` | Fixed charge in Rs per kW per month for each slab (reported range Rs275 to Rs675) |
-| `buyback_rs_per_kwh` | Net-billing export price (reported about Rs10 to 11) |
-| `taxes_and_surcharges` | Optional. If it stays null, all bills exclude taxes and the report must say so. If you want taxes, tell me their structure (for example GST as a percent of energy plus fixed charge, plus fixed duties); the code currently refuses a non-null value rather than guess its meaning. |
+| Field | Value | Note |
+|---|---|---|
+| `slab_mode` | protected `incremental`, standard `whole_bill` | Both sources say unprotected bills charge every unit at the slab the total lands in; protected bills are telescopic. The tariff module now accepts one mode per schedule. |
+| `protected.slabs` | 10.54, 13.01 Rs/kWh | |
+| `protected.fixed_charge_rs_per_kw` | 200, 300 | |
+| `standard.slabs` | 22.44, 28.91, 33.10, 36.46, 38.95, 40.22, 41.85, 47.20 Rs/kWh | |
+| `standard.fixed_charge_rs_per_kw` | 275, 300, 350, 400, 500, then 675 above 500 units | |
+| `buyback_rs_per_kwh` | 8.13 | Reported by Profit (Pakistan Today, 10 February 2026) for new prosumers. Other reports give about Rs11. Only matters once real tables have exports; synthetic tables have none. |
+| `taxes_and_surcharges` | null | Bills exclude taxes, fuel and quarterly adjustments and the minimum charge. The report must say so. |
 
-## 2. Policy scenarios that the protected schedule does not cover (blocking for two scenarios)
+Rejected source: lescobillcheck.pk gives different rates and fixed charges and
+cites no SRO. Sources also disagree on the six-month rule; k = 6 comes from the
+handoff. A review petition against the per-kW fixed charges is reported as
+pending, and the next rebasing is due by 15 January 2027, so the values may
+need updating.
 
-- **`raised_250` (L = 250).** The protected schedule in the template ends at 200
-  units, so a protected bill for 201 to 250 units is undefined. Stage B raises a
-  clear error for this scenario and the policy table records it as not evaluated.
-  Decide how the protected schedule extends to 250 units (for example, a third
-  protected slab `[250, rate]` and a matching fixed charge row) and add it to
-  `protected.slabs` and `protected.fixed_charge_rs_per_kw`.
-- **`targeted_eligible` (L = inf, k = 0).** I bill a month as protected only when
-  its imports also fit inside the protected schedule (at most 200 units).
-  Months above that are billed on the standard schedule. Confirm that this is
-  the intended meaning of the income-targeted subsidy, or give the rule.
+## 2. Scenario rules (decided)
+
+- **`raised_250` (L = 250).** Units 201 to 250 on the protected schedule are
+  charged at the 101 to 200 protected rate (13.01) with the Rs300 per kW fixed
+  charge, added as a third protected row in `config/tariffs.yaml`. This is a
+  policy scenario, not a published rate. It cannot affect the current policy,
+  because a month above L = 200 is not compliant and is billed on the standard
+  schedule.
+- **`targeted_eligible` (L = inf, k = 0).** A month is protected when its imports
+  fit the protected schedule (now up to 250 units); larger months are billed on
+  the standard schedule.
+- **`targeted_ineligible` (L = 0).** No month is ever protected, including months
+  with zero imports (House3 has two). Implemented in `src/stage_b/planner.py`.
 
 ## 3. Missing PRECON home and partial years
 
-- **House35 is not in the public archives.** The opendata.com.pk mirror
-  (`precon-house-31-42.rar`) contains House31 to House34 and House36 to House42.
-  41 of 42 homes are processed. To get House35, request the full dataset through
-  the form linked at https://web.lums.edu.pk/~eig/precon.html (or email
-  ahmad.nadeem@lums.edu.pk), then save it as `data/raw/precon/House35.csv` and
-  rerun `python experiments/part1/time_stage_a.py`.
-- **Homes with fewer than 12 months:** House1 (11 months, no June), House6
-  (7 months, from November 2018) and House38 (9 months, to February 2019).
-  House30 has 17 months (January 2018 to May 2019); its monthly demand is the
-  mean over both years for each calendar month. The synthetic policy experiment
-  skips homes with fewer than 12 months. Decide whether to impute their missing
-  months (and how) or keep them out of Stage B.
+- **Partial years (decided): left out of Stage B.** House1 (11 months), House6
+  (7 months) and House38 (9 months) are skipped by the policy experiment rather
+  than imputed, because imputing a missing summer month would decide its
+  compliance. They remain in all Stage A outputs. House30 has 17 months; its
+  monthly demand is the mean over both years for each calendar month.
+- **House35 is not in the public archives (manual step).** The opendata.com.pk
+  mirror (`precon-house-31-42.rar`) contains House31 to House34 and House36 to
+  House42. To get House35, request the full dataset through the form linked at
+  https://web.lums.edu.pk/~eig/precon.html, save it as
+  `data/raw/precon/House35.csv` and rerun `python experiments/part1/time_stage_a.py`.
 - **The public files are already cleaned.** Every home is on a complete 1-minute
   grid with no missing, duplicate, out-of-order or negative readings, so the
   cleaning report shows zeros. Gap handling is still implemented and tested.
+- **House3 has zero demand in January and December**, probably a vacancy or a
+  metering outage. Kept as recorded.
 
-## 4. Appliance roles and movable loads (please confirm)
+## 4. Appliance roles (decided)
 
 PRECON meters sub-circuits, not single appliances. Real column names are in
 `config/appliances.yaml` under `columns.precon`.
 
+- **`WD_kW` (House31, House38) is a water dispenser, so it stays fixed.** It is on
+  in every hour of the day (in 50 to 75 percent of days for each hour) with many
+  short runs (House38: 40 runs a day, median 9 minutes). That is a thermostat
+  cycle, not a washing machine, which runs a few long cycles a week. The type is
+  now `water_dispenser`.
 - **Few movable jobs.** Only 7 of 41 homes have a movable column: water pump
-  `WP_kW` (House9, 21, 32, 36, 37) and laundry `Laundary_kW` (House16, 29).
-  Irons are not metered separately in any home. The other 34 homes have no
-  extracted jobs, so Stage C has nothing to shift there unless AC pre-cooling is
-  enabled. Confirm this is acceptable for the report.
-- **`WD_kW` (House31, House38)** is not defined in the PRECON paper. Both homes
-  report one washing machine and one water dispenser in `metadata.csv`. It is set
-  to `wd_unknown` with role fixed. If it is a washer, change its entry in
-  `columns.precon` to `washing_machine`.
-- **`Laundary_kW` thresholds.** Otsu gave 1.95 kW in House16 (the heater level)
-  and 0.23 kW in House29. Please check the sample plots in
-  `results/part1/job_extraction_samples/` and say whether to fix `theta_kw` for
-  `washing_machine` instead of `auto`.
+  `WP_kW` (House9, 21, 32, 36, 37) and laundry `Laundary_kW` (House16, 29). Irons
+  are not metered separately. This is a property of the dataset and is stated in
+  the results notes.
+- **`Laundary_kW` thresholds stay `auto`.** Otsu gives 1.95 kW in House16 (the
+  heater level) and 0.23 kW in House29. The C1 sensitivity changes House16's job
+  count by under 2 percent, so a fixed threshold would not change the result.
 
-## 5. AC pre-cooling (decision needed)
+## 5. AC pre-cooling (decided: kept as fixed load)
 
-`appliances.ac.enabled` is `false`, so all AC load is fixed. Treating whole AC
-runs as movable jobs would overstate flexibility. Options: keep it fixed; or
-model pre-cooling as a short movable block (for example, up to one slot earlier,
-`flex_slots_before: 1`, `flex_slots_after: 0`) of a fraction of each run. Tell
-me which, and the fraction if any. AC sample days are plotted for inspection.
+`appliances.ac.enabled` stays `false`. Turning whole AC runs into movable jobs
+would overstate flexibility, as the handoff warns, and a partial pre-cooling
+model would need a thermal model of each room that the data cannot support.
+This is conservative: it understates how much load Stage C can move. It can be
+revisited in Stage C if Sana adds a pre-cooling model.
 
 ## 6. Modelling defaults to confirm (`config/appliances.yaml`)
 

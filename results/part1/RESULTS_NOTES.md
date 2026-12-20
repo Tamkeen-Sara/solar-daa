@@ -5,10 +5,12 @@ the policy comparison. Each number names the script that produced it. All
 scripts run from the repository root and write to `results/part1/`.
 
 Status on 2026-12-20: Stage A results are final for the 41 available PRECON
-homes. Stage B results on real tariffs are pending, because `config/tariffs.yaml`
-still has null fields (see `OPEN_QUESTIONS.md`, item 1). The Stage B numbers
-below come from the test suite on the illustrative demo tariff and only show
-that the algorithms behave correctly. They must not be quoted as bills.
+homes. Stage B and policy results use the S.R.O. 279(I)/2026 domestic tariff
+(`config/tariffs.yaml`, sources in `OPEN_QUESTIONS.md`, item 1) and **synthetic**
+Stage B tables, because Stage D's `evaluate()` does not exist yet. Synthetic
+tables use grid demand without solar or a battery, so they describe a home with
+no PV. All bills exclude taxes, fuel and quarterly adjustments and the minimum
+charge.
 
 ## Data and preprocessing
 
@@ -62,8 +64,8 @@ queries, and its build time does not depend on slot length.
 
 ### Performance (T5)
 
-All 41 homes go through Stage A in 56.4 s at hourly slots (mean 1.4 s per home,
-maximum 1.9 s), against a target of 300 s. PVGIS download time is excluded.
+All 41 homes go through Stage A in 45.2 s at hourly slots (mean 1.1 s per home,
+maximum 1.5 s), against a target of 300 s. PVGIS download time is excluded.
 Source: `experiments/part1/time_stage_a.py` (`stage_a_timing.csv`).
 
 ### Job extraction
@@ -100,36 +102,76 @@ column, because ruptures PELT costs about 1 ms per minute of active data.
 
 ## Stage B
 
-### Correctness (illustrative demo tariff, not NEPRA rates)
+### Correctness
 
-Source: `pytest tests/stage_b`.
+Source: `pytest tests/stage_b` (illustrative demo tariff, not NEPRA rates).
 
 - On 200 random instances (2 to 6 months, 2 or 3 caps, k from 0 to 4) and on
   full-year instances with 2 caps, the DP cost equals exhaustive enumeration.
 - Hand-built 12-month sequences confirm the status, protection flags and
   transitions for k = 6, k = 1 and k = 0. With k = 0, L = inf protects every
-  month and L = 0 protects none.
+  month and L = 0 protects none, even in months with zero imports.
 - Myopic counterexample: summer demand of 380 to 430 units, winter demand of 130
-  to 160 units, start unprotected with k = 6, a comfort cost of Rs30,000 for a
-  30 percent cut. Greedy keeps every month at or under 200 units, while the DP
-  lets summer months run over the limit. On the demo tariff the DP costs
-  Rs94,747 against Rs500,423 for greedy. This only shows that the DP is strictly
-  better than greedy; the amounts depend on made-up rates.
+  to 160 units, an unprotected start with k = 6, and a comfort cost of Rs30,000
+  for a 30 percent cut. Greedy keeps every month at or under 200 units; the DP
+  lets the summer months run over the limit and is strictly cheaper.
 - Caps marked infeasible (gamma inf) are never chosen by any planner.
 
 ### Timing
 
-Pending a complete tariff: `experiments/part1/time_stage_b.py` writes
-`stage_b_timing.csv` for |U| from 10 to 500 caps per month. An indicative test
-(`tests/stage_b/test_policy.py`) runs one `plan_year` call with 300 caps per
-month in well under one second.
+One `plan_year` call with the real tariff takes a median of 17 ms at 200 caps
+per month, 21 ms at 300 caps and 25 ms at 500 caps (k = 6), all under the
+100 ms target. Source: `experiments/part1/time_stage_b.py` (`stage_b_timing.csv`).
 
-## Policy comparison
+### DP against greedy and the fixed rule (current policy, synthetic tables)
 
-Pending a complete tariff. Run
-`python experiments/part1/policy_comparison.py --tables synthetic`, which writes
-`policy_comparison.csv`, `planner_comparison.csv` and two plots. Every row will
-be labelled synthetic until Stage D's `evaluate()` provides real tables
-(`--tables real`). The `raised_250` scenario also needs the protected schedule to
-extend to 250 units (`OPEN_QUESTIONS.md`, item 2), and the homes with fewer than
-12 months (House1, House6, House38) are skipped.
+Source: `experiments/part1/policy_comparison.py` (`planner_comparison.csv`).
+38 homes with 12 months of data; comfort cost of a 30 percent cut set to Rs3,000.
+
+- From a protected start (s1 = 6), the DP saves a mean of Rs1,983 a year against
+  greedy (median Rs1,980, maximum Rs6,745, mean 1.2 percent of greedy's cost).
+  It is strictly cheaper in 34 of 38 homes and ties in the other four.
+- From an unprotected start (s1 = 0), the DP saves a mean of Rs3,855 a year
+  (median Rs3,557, maximum Rs9,949, mean 2.1 percent). It is strictly cheaper in
+  35 of 38 homes.
+- Greedy always takes the compliant cap with the least comfort cost when one
+  exists, whatever that does to the bill; the DP weighs the bill, the comfort cost
+  and the effect on the next six months together.
+- The fixed rule (always stay compliant) is infeasible in every home: no home can
+  bring every summer month under 200 units within the synthetic cap range (at
+  most a 60 percent cut). Most homes fail in May to September.
+
+## Policy comparison (synthetic tables, no PV)
+
+Source: `experiments/part1/policy_comparison.py` (`policy_comparison.csv`,
+`policy_comparison_means.png`, `policy_comparison_distribution.png`). Means over
+38 homes. "Annual cost" is the bill plus the synthetic comfort cost. The subsidy
+proxy is the standard bill minus the protected bill, summed over protected months.
+
+| Scenario | Start | Mean annual bill (Rs) | Median bill (Rs) | Months protected | Homes with any protected month | Mean subsidy proxy (Rs) | Mean comfort cost (Rs) |
+|---|---|---|---|---|---|---|---|
+| current (L 200, k 6) | protected | 164,314 | 117,967 | 3.4 | 32 | 10,081 | 74,668 |
+| current | unprotected | 178,784 | 135,496 | 0.0 | 0 | 0 | 68,357 |
+| one_month (L 200, k 1) | protected | 154,618 | 106,891 | 5.2 | 34 | 15,542 | 80,465 |
+| one_month | unprotected | 157,065 | 110,222 | 4.4 | 33 | 13,120 | 80,363 |
+| raised_250 (L 250, k 6) | protected | 158,904 | 111,966 | 4.5 | 32 | 19,445 | 71,750 |
+| raised_250 | unprotected | 174,557 | 135,496 | 0.7 | 7 | 3,111 | 70,384 |
+| targeted_eligible (L inf, k 0) | n/a | 144,198 | 97,826 | 7.4 | 36 | 33,156 | 75,044 |
+| targeted_ineligible (L 0, k 0) | n/a | 178,784 | 135,496 | 0.0 | 0 | 0 | 68,357 |
+
+- Under the current policy, a home that starts unprotected never regains
+  protection within the year: no home can string together six compliant months
+  that include summer, so the DP does not pay for cuts.
+- The six-month memory matters most at the start of the year. Shortening it to
+  one month (one_month) lifts protected months from 0 to 4.4 for an unprotected
+  start and cuts the mean bill by Rs21,719.
+- Raising L to 250 adds about one protected month for a protected start and
+  nearly doubles the subsidy proxy (Rs19,445 against Rs10,081).
+- The income-targeted eligible case gives the largest subsidy (Rs33,156) and
+  the lowest bills; the ineligible case equals the current policy from an
+  unprotected start.
+- These figures are for homes without PV. With solar, imports fall and more
+  months become compliant, so they should be rerun on real tables
+  (`--tables real`) once `evaluate()` exists.
+- House1, House6 and House38 are left out because they have fewer than 12
+  months of data.
