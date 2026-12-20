@@ -45,7 +45,7 @@ class Schedule:
 class Tariff:
     """Parsed and structurally validated tariff."""
 
-    slab_mode_raw: str | None
+    slab_mode_raw: str | dict[str, str | None] | None
     protected: Schedule
     standard: Schedule
     buyback_raw: float | None
@@ -54,12 +54,22 @@ class Tariff:
     source_path: str = ""
     missing_fields: tuple[str, ...] = field(default_factory=tuple)
 
-    @property
-    def slab_mode(self) -> str:
-        """Slab mode, either "incremental" or "whole_bill"."""
-        if self.slab_mode_raw is None:
+    def slab_mode(self, protected: bool) -> str:
+        """Slab mode of one schedule, either "incremental" or "whole_bill".
+
+        slab_mode in the YAML is either one mode for both schedules or a mapping
+        with keys "protected" and "standard".
+        """
+        raw = self.slab_mode_raw
+        if isinstance(raw, dict):
+            key = "protected" if protected else "standard"
+            mode = raw.get(key)
+            if mode is None:
+                raise ValueError(_null_msg(f"slab_mode.{key}", self.source_path))
+            return mode
+        if raw is None:
             raise ValueError(_null_msg("slab_mode", self.source_path))
-        return self.slab_mode_raw
+        return raw
 
     @property
     def buyback_rs_per_kwh(self) -> float:
@@ -140,8 +150,12 @@ def load_tariff(path: str = "config/tariffs.yaml") -> Tariff:
         raise ValueError(f"{path} does not contain a mapping.")
 
     mode = raw.get("slab_mode")
-    if mode is not None and mode not in SLAB_MODES:
-        raise ValueError(f"slab_mode must be one of {SLAB_MODES} or null, got {mode!r}.")
+    modes = mode.values() if isinstance(mode, dict) else [mode]
+    if isinstance(mode, dict) and set(mode) - {"protected", "standard"}:
+        raise ValueError("slab_mode mapping may only have the keys protected and standard.")
+    for m in modes:
+        if m is not None and m not in SLAB_MODES:
+            raise ValueError(f"slab_mode must be one of {SLAB_MODES} or null, got {m!r}.")
 
     protected = _parse_schedule(raw.get("protected"), "protected")
     standard = _parse_schedule(raw.get("standard"), "standard")
@@ -151,7 +165,9 @@ def load_tariff(path: str = "config/tariffs.yaml") -> Tariff:
         raise ValueError("The last standard fixed charge slab must have upper bound .inf.")
 
     missing: list[str] = []
-    if mode is None:
+    if isinstance(mode, dict):
+        missing.extend(f"slab_mode.{k}" for k in ("protected", "standard") if mode.get(k) is None)
+    elif mode is None:
         missing.append("slab_mode")
     for sched in (protected, standard):
         for s in sched.slabs + sched.fixed_charge:
@@ -200,7 +216,7 @@ def _check_units(units: float, protected: bool, tariff: Tariff) -> Schedule:
 def energy_charge(units: float, protected: bool, tariff: Tariff) -> float:
     """Energy charge in Rs for `units` kWh imported in one month."""
     sched = _check_units(units, protected, tariff)
-    if tariff.slab_mode == "whole_bill":
+    if tariff.slab_mode(protected) == "whole_bill":
         i = _slab_index(sched.slabs, units, f"{sched.name}.slabs")
         return units * _value(sched.slabs[i], tariff)
     total = 0.0

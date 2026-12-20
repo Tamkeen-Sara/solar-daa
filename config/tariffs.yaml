@@ -1,28 +1,53 @@
-source_note: "Fill from the current NEPRA domestic tariff notification. Do not guess."
-slab_mode: null            # "incremental" (each slab's units at its own rate) or "whole_bill" (all units at the slab of the total)
+source_note: >-
+  Domestic A-1 schedule of S.R.O. 279(I)/2026, dated and effective 12 February 2026,
+  as published by bijlibills.com (NEPRA Tariff 2026 Explained, updated August 2026)
+  and billasaan.pk (Understanding NEPRA bill slabs, "GoP variable" column). The two
+  sources agree on every energy rate and fixed charge below. The SRO PDF itself was
+  not read. Energy rates are Rs per kWh, fixed charges Rs per kW of sanctioned load
+  per month. Taxes, fuel and quarterly adjustments and the Rs75 or Rs150 minimum
+  charge are excluded. Values were filled on 2026-12-20; see OPEN_QUESTIONS.md.
+
+# Protected bills are telescopic (each slab's units at that slab's rate). Unprotected
+# bills charge every unit at the rate of the slab the monthly total lands in.
+slab_mode:
+  protected: incremental
+  standard: whole_bill
+
 protected:
   slabs:                   # list of [upper_units, rate_rs_per_kwh]
-    - [100, null]
-    - [200, null]
+    - [100, 10.54]
+    - [200, 13.01]
+    # Not in the SRO. Added so that the raised_250 scenario (L = 250) can be
+    # billed: units 201 to 250 at the 101 to 200 protected rate. Under the current
+    # policy (L = 200) this row is never used, because a month above 200 units is
+    # not compliant and so is billed on the standard schedule.
+    - [250, 13.01]
   fixed_charge_rs_per_kw:  # by consumption slab, per kW of sanctioned load per month
     - [100, 200]
     - [200, 300]
+    - [250, 300]           # scenario extension, same as the 101 to 200 slab
+
 standard:
   slabs:
-    - [100, null]
-    - [200, null]
-    - [300, null]
-    - [400, null]
-    - [500, null]
-    - [600, null]
-    - [700, null]
-    - [.inf, null]
-  fixed_charge_rs_per_kw:  # reported range Rs275 to Rs675 per kW; fill exact values per slab
-    - [100, null]
-    - [200, null]
-    - [300, null]
-    - [400, null]
-    - [500, null]
-    - [.inf, null]
-buyback_rs_per_kwh: null   # reported about Rs10 to 11 for new net-billing users
-taxes_and_surcharges: null # optional; if null, bills exclude taxes and the report must say so
+    - [100, 22.44]
+    - [200, 28.91]
+    - [300, 33.10]
+    - [400, 36.46]
+    - [500, 38.95]
+    - [600, 40.22]
+    - [700, 41.85]
+    - [.inf, 47.20]
+  fixed_charge_rs_per_kw:  # 275 to 675 by slab; 501 to 600, 601 to 700 and above 700 are all 675
+    - [100, 275]
+    - [200, 300]
+    - [300, 350]
+    - [400, 400]
+    - [500, 500]
+    - [.inf, 675]
+
+# Net-billing export price for new prosumers under the NEPRA Prosumer Regulations
+# 2026, as reported by Profit (Pakistan Today, 10 February 2026). Other reports give
+# about Rs11 (the national average energy price); see OPEN_QUESTIONS.md.
+buyback_rs_per_kwh: 8.13
+
+taxes_and_surcharges: null # bills exclude taxes and surcharges; the report must say so

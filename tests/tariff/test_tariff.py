@@ -48,6 +48,24 @@ class TestWholeBill:
         assert bill(250, False, 0, 2, whole_bill(demo_tariff)) == pytest.approx(250 * 30 + 1000)
 
 
+def test_mixed_slab_modes(demo_tariff):
+    # Protected incremental, standard whole bill, as in SRO 279(I)/2026.
+    t = dataclasses.replace(demo_tariff,
+                            slab_mode_raw={"protected": "incremental", "standard": "whole_bill"})
+    assert bill(150, True, 0, 2, t) == pytest.approx(2300)
+    assert bill(250, False, 0, 2, t) == pytest.approx(250 * 30 + 1000)
+
+
+def test_null_mode_in_mapping_raises(tmp_path):
+    d = _demo_dict()
+    d["slab_mode"] = {"protected": "incremental", "standard": None}
+    t = load_tariff(_write(tmp_path, d))
+    assert "slab_mode.standard" in t.missing_fields
+    assert bill(150, True, 0, 1, t) > 0
+    with pytest.raises(ValueError, match=r"slab_mode\.standard"):
+        bill(150, False, 0, 1, t)
+
+
 def test_jump_at_limit(demo_tariff):
     L = 200
     for t in (demo_tariff, whole_bill(demo_tariff)):
@@ -133,8 +151,11 @@ def test_bad_structure_rejected(tmp_path):
         load_tariff(_write(tmp_path, d))
 
 
-def test_repo_config_loads_and_reports_missing():
+def test_repo_config_loads_complete():
     t = load_tariff(str(REPO / "config/tariffs.yaml"))
-    assert not t.is_complete()
-    assert "slab_mode" in t.missing_fields
+    assert t.is_complete(), t.missing_fields
+    assert t.slab_mode(True) == "incremental" and t.slab_mode(False) == "whole_bill"
     assert math.isinf(t.standard.max_units)
+    # Landing-slab example from the published schedule: 200 units protected and unprotected.
+    assert bill(200, True, 0, 0, t) == pytest.approx(100 * 10.54 + 100 * 13.01)
+    assert bill(200, False, 0, 0, t) == pytest.approx(200 * 28.91)

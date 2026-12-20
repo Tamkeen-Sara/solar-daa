@@ -69,11 +69,18 @@ def test_plan_year_speed_demo(demo_tariff):
     assert time.perf_counter() - t0 < 1.0
 
 
-def test_scripts_refuse_fixture_and_incomplete_tariff():
+def test_scripts_refuse_fixture_and_incomplete_tariff(tmp_path):
+    import yaml
+
     sys.path.insert(0, str(REPO / "experiments" / "part1"))
     from policy_comparison import require_real_tariff
 
     with pytest.raises(SystemExit, match="fixture"):
         require_real_tariff(str(REPO / "tests" / "fixtures" / "tariff_demo.yaml"))
-    with pytest.raises(SystemExit, match="slab_mode"):
-        require_real_tariff(str(REPO / "config" / "tariffs.yaml"))
+    assert require_real_tariff(str(REPO / "config" / "tariffs.yaml")).is_complete()
+    d = yaml.safe_load((REPO / "config" / "tariffs.yaml").read_text(encoding="utf-8"))
+    d["buyback_rs_per_kwh"] = None
+    p = tmp_path / "incomplete.yaml"
+    p.write_text(yaml.safe_dump(d), encoding="utf-8")
+    with pytest.raises(SystemExit, match="buyback_rs_per_kwh"):
+        require_real_tariff(str(p))
