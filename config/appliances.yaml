@@ -1,0 +1,139 @@
+# Stage A appliance configuration.
+#
+# Column names under `columns.precon` were read from the headers of the 41 PRECON
+# files in data/raw/precon (House35 is not in the public archives). A trailing
+# duplicate suffix such as ".1" or ".2" (pandas style, e.g. AC_kW.1) is ignored
+# when looking up a column. PRECON meters sub-circuits (rooms or high-power
+# devices), so a column can hold more than one appliance.
+#
+# Roles follow Assumption A4. Movable: water pump, iron, washing machine, AC
+# pre-cooling. Fixed: refrigerator, microwave (kitchen), lights, unmetered residual.
+#
+# The flexibility windows, defer weights, drop penalties, thresholds and run rules
+# below are modelling assumptions with sensible defaults. They are listed in
+# OPEN_QUESTIONS.md for the user to confirm.
+
+solar_site: lahore            # PRECON homes are in Lahore
+
+cleaning:
+  max_interp_gap_min: 15      # gaps up to this many minutes are linearly interpolated
+  max_day_gap_min: 60         # a day with a longer gap is excluded downstream
+  metered_tolerance_kw: 0.01  # tolerance when checking metered sum against the aggregate
+
+job_extraction:
+  # flex_slots_before and flex_slots_after are given in slots of this length and
+  # are scaled for other slot lengths (for 15-minute slots they are multiplied by 4).
+  flex_base_slot_minutes: 60
+  pelt_penalty: 1.0                     # PELT L2 penalty, in kW squared
+  pelt_penalties_report: [0.3, 1.0, 3.0]
+
+appliances:
+  aggregate:
+    role: aggregate
+
+  water_pump:
+    role: movable
+    enabled: true
+    theta_kw: auto            # Otsu on non-zero readings, clipped to the range below
+    theta_min_kw: 0.15
+    theta_max_kw: 2.0
+    noise_floor_kw: 0.02
+    min_gap_min: 2            # off periods shorter than this are merged into one run
+    min_duration_min: 3
+    flex_slots_before: 2      # an overhead tank buffers water, so pumping can move a few hours
+    flex_slots_after: 4
+    defer_weight: 5.0         # Rs per hour of deferral
+    drop_penalty: 200.0       # Rs if the job is dropped
+
+  washing_machine:
+    role: movable
+    enabled: true
+    theta_kw: auto
+    theta_min_kw: 0.05
+    theta_max_kw: 2.5
+    noise_floor_kw: 0.01
+    min_gap_min: 10           # wash cycles pause between fill, wash and spin
+    min_duration_min: 15
+    flex_slots_before: 3
+    flex_slots_after: 6
+    defer_weight: 10.0
+    drop_penalty: 300.0
+
+  iron:
+    # No PRECON column meters an iron on its own; it sits in room circuits or the
+    # residual. Kept here so that REWDP or later data can use it.
+    role: movable
+    enabled: true
+    theta_kw: auto
+    theta_min_kw: 0.3
+    theta_max_kw: 2.0
+    noise_floor_kw: 0.02
+    min_gap_min: 3
+    min_duration_min: 5
+    flex_slots_before: 2
+    flex_slots_after: 3
+    defer_weight: 10.0
+    drop_penalty: 150.0
+
+  ac:
+    # AC pre-cooling. Disabled by default: whole AC runs as movable jobs would
+    # overstate flexibility. While disabled, AC load is part of the fixed load.
+    # See OPEN_QUESTIONS.md.
+    role: movable
+    enabled: false
+    theta_kw: auto
+    theta_min_kw: 0.3
+    theta_max_kw: 3.0
+    noise_floor_kw: 0.05
+    min_gap_min: 5
+    min_duration_min: 15
+    flex_slots_before: 1
+    flex_slots_after: 0
+    defer_weight: 30.0
+    drop_penalty: 500.0
+
+  refrigerator:
+    role: fixed
+  kitchen:
+    role: fixed               # includes the microwave and other kitchen loads
+  ups:
+    role: fixed               # UPS charging circuit, mostly lights and fans
+  room_circuit:
+    role: fixed               # room circuits (LR, BR) and the non-UPS circuit
+  wd_unknown:
+    # WD_kW is not defined in the PRECON paper. It may be a washer or a water
+    # dispenser (both homes report one of each). Treated as fixed until the user
+    # confirms; set it to washing_machine below to make it movable.
+    role: fixed
+
+columns:
+  precon:
+    Usage_kW: aggregate
+    WP_kW: water_pump
+    Laundary_kW: washing_machine
+    WD_kW: wd_unknown
+    AC_kW: ac
+    Ac_kW: ac
+    W_AC_kW: ac
+    AC_BR_kW: ac
+    AC_BR1_kW: ac
+    AC_BR2_kW: ac
+    AC_BR3_kW: ac
+    AC_DNR_kW: ac
+    AC_DR_kW: ac
+    AC_GR_kW: ac
+    AC_LR_kW: ac
+    AC_MBR_kW: ac
+    AC_MB_kW: ac
+    AC_Reg_kW: ac
+    AC_SR_kW: ac
+    Refrigerator_kW: refrigerator
+    Regrigerator_kW: refrigerator   # spelled this way in House8
+    Kitchen_kW: kitchen
+    Kitchen1_kW: kitchen
+    Kitchen2_kW: kitchen
+    UPS_kW: ups
+    LR_kW: room_circuit
+    BR_kW: room_circuit
+    Non_UPS_kW: room_circuit
+  rewdp: {}                   # fill after inspecting the REWDP files (see OPEN_QUESTIONS.md)
