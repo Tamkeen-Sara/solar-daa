@@ -1,0 +1,30 @@
+# ILLUSTRATIVE VALUES ONLY. These are made-up round numbers for unit tests.
+# They are NOT NEPRA rates and must never be used in experiments or the report.
+source_note: "Demo fixture for unit tests. Not NEPRA rates."
+slab_mode: incremental
+protected:
+  slabs:
+    - [100, 10]
+    - [200, 14]
+  fixed_charge_rs_per_kw:
+    - [100, 200]
+    - [200, 300]
+standard:
+  slabs:
+    - [100, 20]
+    - [200, 25]
+    - [300, 30]
+    - [400, 35]
+    - [500, 40]
+    - [600, 45]
+    - [700, 50]
+    - [.inf, 60]
+  fixed_charge_rs_per_kw:
+    - [100, 300]
+    - [200, 400]
+    - [300, 500]
+    - [400, 600]
+    - [500, 700]
+    - [.inf, 800]
+buyback_rs_per_kwh: 10
+taxes_and_surcharges: null
