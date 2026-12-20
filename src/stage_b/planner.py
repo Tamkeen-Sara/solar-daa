@@ -113,7 +113,9 @@ def _build_tables(gamma: Table, exports: Table, imports: Table, tariff: Tariff,
         if np.any(imp > np.array(caps) + 1e-9):
             raise ValueError(f"Month {m}: realised imports exceed the cap.")
         compliant = imp <= L
-        can_protect = compliant & (imp <= pmax)
+        # L = 0 means the household is not eligible, so even a month with zero
+        # imports is not protected.
+        can_protect = compliant & (imp <= pmax) & (L > 0)
         b_std = np.array([bill(i, False, e, sanctioned_kw, tariff) for i, e in zip(imp, exp)])
         b_prot = np.full(len(caps), math.inf)
         for j in np.flatnonzero(can_protect):

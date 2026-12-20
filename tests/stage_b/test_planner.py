@@ -131,6 +131,11 @@ class TestK0SpecialCases:
         r = dp_plan(g, e, i, demo_tariff, 0, 0, 0, 1.0)
         assert not any(r.plan.protected)
 
+    def test_L_zero_with_zero_import_month(self, demo_tariff):
+        g, e, i = synthetic_tables({m: (0.0 if m in (1, 12) else 180.0) for m in range(1, 13)})
+        r = dp_plan(g, e, i, demo_tariff, 0, 0, 0, 1.0)
+        assert not any(r.plan.protected)
+
     def test_L_above_protected_schedule_raises(self, demo_tariff):
         g, e, i = synthetic_tables({m: 180.0 for m in range(1, 13)})
         with pytest.raises(ValueError, match="protected slab"):

@@ -100,10 +100,10 @@ appliances:
     role: fixed               # UPS charging circuit, mostly lights and fans
   room_circuit:
     role: fixed               # room circuits (LR, BR) and the non-UPS circuit
-  wd_unknown:
-    # WD_kW is not defined in the PRECON paper. It may be a washer or a water
-    # dispenser (both homes report one of each). Treated as fixed until the user
-    # confirms; set it to washing_machine below to make it movable.
+  water_dispenser:
+    # WD_kW (House31, House38) is not defined in the PRECON paper. Its profile is a
+    # thermostat cycle at every hour of the day (on in 50 to 75 percent of days in
+    # each hour, many short runs), which fits a water dispenser, not a washer.
     role: fixed
 
 columns:
@@ -111,7 +111,7 @@ columns:
     Usage_kW: aggregate
     WP_kW: water_pump
     Laundary_kW: washing_machine
-    WD_kW: wd_unknown
+    WD_kW: water_dispenser
     AC_kW: ac
     Ac_kW: ac
     W_AC_kW: ac
