@@ -110,13 +110,22 @@ def align_solar(series: pd.Series, dates: np.ndarray, slot_hours: float) -> Sola
     out = np.zeros((len(dates), 24 * reps))
     used: dict[int, int] = {}
     for i, d in enumerate(pd.DatetimeIndex(dates)):
-        y = int(years[np.argmin(np.abs(years - d.year))])
-        used[d.year] = y
-        month, day = d.month, d.day
-        if month == 2 and day == 29 and (y, 2, 29, 0) not in lookup.index:
-            day = 28
-        hourly = np.array([lookup.get((y, month, day, h), np.nan) for h in range(24)])
+        order = [int(v) for v in years[np.argsort(np.abs(years - d.year), kind="stable")]]
+        used[d.year] = order[0]
+        hourly = np.full(24, np.nan)
+        for h in range(24):
+            # The UTC to local shift leaves the first local hours of the first year
+            # (and the last of the final year) uncovered; those take the same hour
+            # from the nearest other year.
+            for y in order:
+                month, day = d.month, d.day
+                if month == 2 and day == 29 and (y, 2, 29, h) not in lookup.index:
+                    day = 28
+                val = lookup.get((y, month, day, h), np.nan)
+                if not np.isnan(val):
+                    hourly[h] = val
+                    break
         if np.isnan(hourly).any():
-            raise ValueError(f"PVGIS has no data for {y}-{month:02d}-{day:02d}.")
+            raise ValueError(f"PVGIS has no data for {d.date()}.")
         out[i] = np.repeat(hourly, reps)
     return SolarAlignment(solar_per_kw=out, year_used=used)
