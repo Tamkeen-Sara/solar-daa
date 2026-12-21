@@ -1,0 +1,13 @@
+group,window_delta_slots,method,days_used,days_excluded,mean_window_slack_slots,mean_energy_cost_rs,mean_total_cost_rs,mean_dropped,total_dropped,data
+unconstrained,-2,greedy_sa,200,0,3.89477503628447,137.3320866005198,147.8361366005198,0.0,0,"synthetic days, illustrative prices"
+unconstrained,-2,ilp,200,0,3.89477503628447,136.17982094676805,145.83187094676805,0.0,0,"synthetic days, illustrative prices"
+unconstrained,0,greedy_sa,200,0,7.894775036284471,131.1318273396334,145.94132733963338,0.0,0,"synthetic days, illustrative prices"
+unconstrained,0,ilp,200,0,7.894775036284471,129.28782474020304,142.21152474020303,0.0,0,"synthetic days, illustrative prices"
+unconstrained,2,greedy_sa,200,0,11.680696661828737,130.9997287403608,146.00172874036082,0.0,0,"synthetic days, illustrative prices"
+unconstrained,2,ilp,200,0,11.680696661828737,128.78221623024285,142.07936623024287,0.0,0,"synthetic days, illustrative prices"
+budget,-2,greedy_sa,200,0,3.9077743902439024,120.69681874673884,168.06596874673883,0.225,45,"synthetic days, illustrative prices"
+budget,-2,ilp,200,0,3.9077743902439024,122.8537196127104,147.7703696127104,0.065,13,"synthetic days, illustrative prices"
+budget,0,greedy_sa,200,0,7.907774390243903,118.57960177403831,155.30840177403832,0.155,31,"synthetic days, illustrative prices"
+budget,0,ilp,200,0,7.907774390243903,119.19086343893576,135.45491343893576,0.01,2,"synthetic days, illustrative prices"
+budget,2,greedy_sa,200,0,11.715701219512194,118.41153433535379,152.0207843353538,0.13,26,"synthetic days, illustrative prices"
+budget,2,ilp,200,0,11.715701219512194,118.9195491497344,133.1995491497344,0.0,0,"synthetic days, illustrative prices"

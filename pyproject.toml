@@ -21,7 +21,7 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest", "hypothesis"]
-team = ["pulp", "scikit-optimize"]
+team = ["pulp>=3.3,<4", "scikit-optimize"]  # pulp 4 no longer bundles the CBC solver Stage C uses
 
 [tool.setuptools.packages.find]
 include = ["src*"]
