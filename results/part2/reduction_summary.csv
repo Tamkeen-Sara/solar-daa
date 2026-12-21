@@ -1,0 +1,2 @@
+instances,yes_instances,no_instances,ilp_agreement_rate,ilp_not_optimal,greedy_success_rate_on_yes,greedy_sa_success_rate_on_yes,data
+300,150,150,1.0,0,0.7133333333333334,0.7133333333333334,PARTITION-derived days (synthetic)

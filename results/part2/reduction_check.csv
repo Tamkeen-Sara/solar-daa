@@ -1,0 +1,301 @@
+instance,n_jobs,half_B,values,partition_yes,ilp_keeps_all,ilp_status,ilp_runtime_s,greedy_keeps_all,greedy_sa_keeps_all,ilp_agrees
+0,7,23,4 1 13 8 10 2 8,True,True,optimal,0.1597135000047274,True,True,True
+1,6,45,8 17 16 15 19 15,False,False,optimal,0.22960760002024472,False,False,True
+2,6,25,14 9 10 7 4 6,True,True,optimal,0.15598490001866594,True,True,True
+3,3,20,15 19 6,False,False,optimal,0.13821909995749593,False,False,True
+4,3,8,8 4 4,True,True,optimal,0.08095269999466836,True,True,True
+5,5,24,12 7 9 14 6,False,False,optimal,0.17670820001512766,False,False,True
+6,8,47,7 10 19 16 12 12 9 9,True,True,optimal,0.336020799994003,True,True,True
+7,4,23,1 16 18 11,False,False,optimal,0.17625580000458285,False,False,True
+8,8,45,13 4 4 15 20 11 10 13,True,True,optimal,0.31747399998130277,False,False,True
+9,4,35,19 18 20 13,False,False,optimal,0.16654560004826635,False,False,True
+10,2,8,8 8,True,True,optimal,0.08208730001933873,True,True,True
+11,4,11,10 2 2 8,False,False,optimal,0.14678930002264678,False,False,True
+12,7,32,7 15 10 7 2 4 19,True,True,optimal,0.21337520005181432,True,True,True
+13,3,20,19 5 16,False,False,optimal,0.1461542000179179,False,False,True
+14,5,22,20 8 2 6 8,True,True,optimal,0.14892030000919476,True,True,True
+15,6,45,10 14 15 15 19 17,False,False,optimal,0.2819921000045724,False,False,True
+16,6,35,15 15 7 8 12 13,True,True,optimal,0.1902237000176683,True,True,True
+17,3,20,5 17 18,False,False,optimal,0.08870670001488179,False,False,True
+18,2,4,4 4,True,True,optimal,0.06497930001933128,True,True,True
+19,5,27,12 13 10 11 8,False,False,optimal,0.19741879997309297,False,False,True
+20,6,29,13 2 14 2 11 16,True,True,optimal,0.15750130004016683,True,True,True
+21,4,16,10 11 3 8,False,False,optimal,0.12337710004067048,False,False,True
+22,8,49,20 5 16 12 15 17 10 3,True,True,optimal,0.28118230000836775,False,False,True
+23,5,28,1 19 5 13 18,False,False,optimal,0.17502870003227144,False,False,True
+24,7,34,7 1 14 13 7 12 14,True,True,optimal,0.1920807000133209,True,True,True
+25,5,22,5 1 18 18 2,False,False,optimal,0.1834853999898769,False,False,True
+26,7,19,3 10 6 7 1 9 2,True,True,optimal,0.1460563000291586,True,True,True
+27,5,28,9 16 18 4 9,False,False,optimal,0.21320239995839074,False,False,True
+28,8,55,12 9 5 19 11 20 14 20,True,True,optimal,0.3227354999980889,True,True,True
+29,4,26,11 10 18 13,False,False,optimal,0.14610650000395253,False,False,True
+30,8,38,15 8 16 7 18 7 2 3,True,True,optimal,0.2111295000067912,True,True,True
+31,4,22,11 20 10 3,False,False,optimal,0.14790079998783767,False,False,True
+32,5,31,7 12 4 20 19,True,True,optimal,0.12176830001408234,True,True,True
+33,3,9,5 5 8,False,False,optimal,0.05387529998552054,False,False,True
+34,8,42,7 14 14 13 13 11 9 3,True,True,optimal,0.1302247999701649,False,False,True
+35,5,25,2 7 4 20 17,False,False,optimal,0.09491690003778785,False,False,True
+36,2,5,5 5,True,True,optimal,0.025628099974710494,True,True,True
+37,8,46,20 20 3 1 18 19 10 1,False,False,optimal,0.16920259996550158,False,False,True
+38,2,9,9 9,True,True,optimal,0.02931780001381412,True,True,True
+39,7,44,6 20 14 8 20 14 6,False,False,optimal,0.16246729996055365,False,False,True
+40,4,23,11 12 3 20,True,True,optimal,0.07170359999872744,True,True,True
+41,6,33,2 20 2 16 16 10,False,False,optimal,0.10382479999680072,False,False,True
+42,5,29,6 15 14 15 8,True,True,optimal,0.06931550003355369,True,True,True
+43,4,18,6 10 16 4,False,False,optimal,0.06304330000421032,False,False,True
+44,2,5,5 5,True,True,optimal,0.026540399994701147,True,True,True
+45,7,37,19 20 4 1 8 11 11,False,False,optimal,0.11896619998151436,False,False,True
+46,7,41,9 16 6 13 17 5 16,True,True,optimal,0.1031901000533253,False,False,True
+47,3,15,12 11 7,False,False,optimal,0.07357879995834082,False,False,True
+48,2,2,2 2,True,True,optimal,0.05079080001451075,True,True,True
+49,5,29,17 2 17 18 4,False,False,optimal,0.12598750001052395,False,False,True
+50,8,29,4 4 2 8 16 11 11 2,True,True,optimal,0.10122889996273443,False,False,True
+51,4,24,14 5 13 16,False,False,optimal,0.07117370003834367,False,False,True
+52,2,3,3 3,True,True,optimal,0.024132899998221546,True,True,True
+53,5,24,8 13 9 13 5,False,False,optimal,0.09993960004067048,False,False,True
+54,6,37,5 15 16 11 16 11,True,True,optimal,0.092633799999021,False,False,True
+55,3,19,11 15 12,False,False,optimal,0.055714900023303926,False,False,True
+56,5,25,5 12 4 13 16,True,True,optimal,0.08076750003965572,True,True,True
+57,4,27,20 20 8 6,False,False,optimal,0.0865944999968633,False,False,True
+58,7,31,3 16 15 3 2 14 9,True,True,optimal,0.09720120002748445,True,True,True
+59,3,25,20 15 15,False,False,optimal,0.07348840002669021,False,False,True
+60,5,23,11 12 14 5 4,True,True,optimal,0.08613890002015978,True,True,True
+61,4,20,2 5 14 19,False,False,optimal,0.08532399998512119,False,False,True
+62,4,18,18 9 2 7,True,True,optimal,0.04891270003281534,True,True,True
+63,5,30,14 14 17 1 14,False,False,optimal,0.08579280000412837,False,False,True
+64,8,43,10 5 18 8 7 2 19 17,True,True,optimal,0.36373009998351336,False,False,True
+65,5,28,17 17 8 12 2,False,False,optimal,0.09720820002257824,False,False,True
+66,2,2,2 2,True,True,optimal,0.025647000002209097,True,True,True
+67,4,24,17 3 20 8,False,False,optimal,0.07818449998740107,False,False,True
+68,2,9,9 9,True,True,optimal,0.02575609995983541,True,True,True
+69,3,13,11 11 4,False,False,optimal,0.08665680000558496,False,False,True
+70,6,32,12 10 13 17 2 10,True,True,optimal,0.08179879997624084,False,False,True
+71,3,22,13 14 17,False,False,optimal,0.055829000019002706,False,False,True
+72,7,33,6 18 4 1 16 16 5,True,True,optimal,0.08393600000999868,True,True,True
+73,5,37,12 13 16 13 20,False,False,optimal,0.10337349999463186,False,False,True
+74,8,40,13 1 13 7 20 6 2 18,True,True,optimal,0.1051101999473758,True,True,True
+75,7,43,10 16 14 4 14 8 20,False,False,optimal,0.14285890001337975,False,False,True
+76,3,14,7 14 7,True,True,optimal,0.07749970001168549,True,True,True
+77,7,37,15 8 15 6 10 3 17,False,False,optimal,0.1548295000102371,False,False,True
+78,4,21,10 3 11 18,True,True,optimal,0.055285199952777475,True,True,True
+79,3,16,11 13 8,False,False,optimal,0.0644114000024274,False,False,True
+80,8,47,15 12 5 18 2 15 17 10,True,True,optimal,0.12394200003473088,False,False,True
+81,8,50,11 13 11 11 20 11 14 9,False,False,optimal,0.21610929997405037,False,False,True
+82,5,21,5 18 3 7 9,True,True,optimal,0.09432500001275912,True,True,True
+83,4,25,19 12 15 4,False,False,optimal,0.09420390002196655,False,False,True
+84,3,14,14 13 1,True,True,optimal,0.0686563000199385,True,True,True
+85,3,20,19 8 13,False,False,optimal,0.07002420001663268,False,False,True
+86,3,18,4 14 18,True,True,optimal,0.06225960003212094,True,True,True
+87,4,29,14 17 20 7,False,False,optimal,0.10614599997643381,False,False,True
+88,8,58,7 16 17 4 17 19 18 18,True,True,optimal,0.18840159999672323,False,False,True
+89,4,28,7 13 19 17,False,False,optimal,0.11773830000311136,False,False,True
+90,2,2,2 2,True,True,optimal,0.038655900047160685,True,True,True
+91,3,25,18 15 17,False,False,optimal,0.06106620002537966,False,False,True
+92,8,35,20 1 5 10 13 17 1 3,True,True,optimal,0.09253669995814562,True,True,True
+93,4,15,10 1 10 9,False,False,optimal,0.08963410003343597,False,False,True
+94,2,7,7 7,True,True,optimal,0.04784210002981126,True,True,True
+95,6,46,20 17 19 14 5 17,False,False,optimal,0.16257450002012774,False,False,True
+96,2,8,8 8,True,True,optimal,0.026595500006806105,True,True,True
+97,3,26,14 18 20,False,False,optimal,0.04985559999477118,False,False,True
+98,2,19,19 19,True,True,optimal,0.04374120000284165,True,True,True
+99,7,32,18 1 18 7 1 1 18,False,False,optimal,0.0792852999875322,False,False,True
+100,2,18,18 18,True,True,optimal,0.026244500011671335,True,True,True
+101,4,24,10 16 2 20,False,False,optimal,0.07568240002728999,False,False,True
+102,2,14,14 14,True,True,optimal,0.04061500000534579,True,True,True
+103,5,29,19 1 14 11 13,False,False,optimal,0.09019880002597347,False,False,True
+104,2,16,16 16,True,True,optimal,0.027595399995334446,True,True,True
+105,4,24,16 19 7 6,False,False,optimal,0.08255059999646619,False,False,True
+106,6,38,12 11 11 16 16 10,True,True,optimal,0.09285539999837056,True,True,True
+107,7,40,14 12 5 10 2 20 17,False,False,optimal,0.13785459997598082,False,False,True
+108,7,36,2 10 13 9 16 13 9,True,True,optimal,0.10378569999011233,False,False,True
+109,6,32,5 6 2 13 20 18,False,False,optimal,0.09755810000933707,False,False,True
+110,4,31,16 15 11 20,True,True,optimal,0.07779399998253211,True,True,True
+111,5,35,10 17 19 17 7,False,False,optimal,0.1196197000099346,False,False,True
+112,7,43,19 15 6 8 18 1 19,True,True,optimal,0.1007234999560751,True,True,True
+113,4,12,5 8 9 2,False,False,optimal,0.0892893000273034,False,False,True
+114,2,16,16 16,True,True,optimal,0.027076700003817677,True,True,True
+115,5,22,1 15 10 5 13,False,False,optimal,0.08726639999076724,False,False,True
+116,3,20,17 20 3,True,True,optimal,0.052637699991464615,True,True,True
+117,4,20,5 10 6 19,False,False,optimal,0.06487200001720339,False,False,True
+118,4,29,11 9 18 20,True,True,optimal,0.07491899997694418,True,True,True
+119,4,19,8 10 18 2,False,False,optimal,0.06437199999345466,False,False,True
+120,6,35,8 4 15 18 20 5,True,True,optimal,0.09032760001718998,False,False,True
+121,3,7,5 4 5,False,False,optimal,0.028312899987213314,False,False,True
+122,7,51,12 18 15 20 12 9 16,True,True,optimal,0.14311359997373074,False,False,True
+123,4,19,9 7 16 6,False,False,optimal,0.06812750000972301,False,False,True
+124,5,39,20 11 13 19 15,True,True,optimal,0.09039090003352612,False,False,True
+125,4,20,15 6 18 1,False,False,optimal,0.07964429998537526,False,False,True
+126,2,19,19 19,True,True,optimal,0.041536300035659224,True,True,True
+127,6,23,6 10 8 16 4 2,False,False,optimal,0.09219510003458709,False,False,True
+128,8,36,6 8 1 8 3 17 16 13,True,True,optimal,0.08580940001411363,True,True,True
+129,4,24,3 17 15 13,False,False,optimal,0.0668625999824144,False,False,True
+130,7,35,15 14 4 13 16 6 2,True,True,optimal,0.08898709999630228,True,True,True
+131,4,19,14 18 4 2,False,False,optimal,0.06169600004795939,False,False,True
+132,2,1,1 1,True,True,optimal,0.024802899977657944,True,True,True
+133,4,26,15 14 8 15,False,False,optimal,0.07084370002849028,False,False,True
+134,6,33,10 4 14 15 18 5,True,True,optimal,0.09533169999485835,True,True,True
+135,5,24,11 2 18 12 5,False,False,optimal,0.09321159997489303,False,False,True
+136,7,49,15 4 16 16 20 13 14,True,True,optimal,0.13725430000340566,False,False,True
+137,6,34,9 19 4 13 13 10,False,False,optimal,0.11462780000874773,False,False,True
+138,4,21,2 6 19 15,True,True,optimal,0.16474730003392324,True,True,True
+139,3,15,6 11 13,False,False,optimal,0.07238079997478053,False,False,True
+140,7,42,2 8 15 10 10 19 20,True,True,optimal,0.10946080001303926,True,True,True
+141,3,21,17 16 9,False,False,optimal,0.05590859998483211,False,False,True
+142,8,48,19 12 3 9 17 7 14 15,True,True,optimal,0.11939169996185228,False,False,True
+143,5,24,18 1 13 15 1,False,False,optimal,0.07827160001033917,False,False,True
+144,4,24,5 15 19 9,True,True,optimal,0.10807630000635982,True,True,True
+145,5,33,12 12 7 18 17,False,False,optimal,0.10497580002993345,False,False,True
+146,5,27,4 15 12 9 14,True,True,optimal,0.0831072999862954,False,False,True
+147,3,20,10 12 18,False,False,optimal,0.05331520002800971,False,False,True
+148,2,1,1 1,True,True,optimal,0.02550270000938326,True,True,True
+149,4,22,18 1 15 10,False,False,optimal,0.07546069996897131,False,False,True
+150,6,23,3 5 10 11 12 5,True,True,optimal,0.0705599999637343,False,False,True
+151,4,25,8 16 12 14,False,False,optimal,0.19026899995515123,False,False,True
+152,7,41,15 17 19 3 16 3 9,True,True,optimal,0.10493949998635799,False,False,True
+153,4,29,17 20 2 19,False,False,optimal,0.06693870003800839,False,False,True
+154,6,25,7 6 5 19 1 12,True,True,optimal,0.09391629998572171,True,True,True
+155,7,34,3 16 3 14 5 19 8,False,False,optimal,0.1306606000289321,False,False,True
+156,2,3,3 3,True,True,optimal,0.025233699998352677,True,True,True
+157,5,37,18 20 12 18 6,False,False,optimal,0.11327539995545521,False,False,True
+158,2,17,17 17,True,True,optimal,0.027660699968691915,True,True,True
+159,4,21,19 1 8 14,False,False,optimal,0.06329660001210868,False,False,True
+160,2,11,11 11,True,True,optimal,0.028088799968827516,True,True,True
+161,5,26,6 15 4 8 19,False,False,optimal,0.09156610001809895,False,False,True
+162,2,7,7 7,True,True,optimal,0.024771400028839707,True,True,True
+163,3,18,10 12 14,False,False,optimal,0.05347970000002533,False,False,True
+164,8,37,1 4 15 9 1 11 19 14,True,True,optimal,0.09506900003179908,False,False,True
+165,3,17,13 10 11,False,False,optimal,0.047549900016747415,False,False,True
+166,8,43,14 2 2 16 19 11 5 17,True,True,optimal,0.1030886999797076,False,False,True
+167,5,24,1 2 7 20 18,False,False,optimal,0.0985091999755241,False,False,True
+168,6,24,11 3 7 11 6 10,True,True,optimal,0.17185530002461746,True,True,True
+169,5,16,8 1 6 13 4,False,False,optimal,0.058624700002837926,False,False,True
+170,8,40,3 10 8 8 17 7 12 15,True,True,optimal,0.10433000000193715,False,False,True
+171,3,26,18 14 20,False,False,optimal,0.05501750000985339,False,False,True
+172,7,40,14 14 2 17 5 16 12,True,True,optimal,0.09786360000725836,False,False,True
+173,5,16,2 7 5 10 8,False,False,optimal,0.07893949997378513,False,False,True
+174,8,34,1 2 1 7 4 14 19 20,True,True,optimal,0.07624189998023212,True,True,True
+175,3,22,9 16 19,False,False,optimal,0.0691639999859035,False,False,True
+176,4,25,12 13 8 17,True,True,optimal,0.06669639999745414,True,True,True
+177,4,18,9 14 10 3,False,False,optimal,0.058780700026545674,False,False,True
+178,7,35,8 15 14 6 5 6 16,True,True,optimal,0.08993449999252334,True,True,True
+179,6,35,3 8 14 19 6 20,False,False,optimal,0.11487130000023171,False,False,True
+180,3,17,11 6 17,True,True,optimal,0.0477314000017941,True,True,True
+181,4,9,5 5 2 6,False,False,optimal,0.06864229997154325,False,False,True
+182,2,8,8 8,True,True,optimal,0.027773100009653717,True,True,True
+183,8,55,19 19 4 19 12 9 12 16,False,False,optimal,0.19139990000985563,False,False,True
+184,2,7,7 7,True,True,optimal,0.02435300004435703,True,True,True
+185,6,34,15 10 15 10 17 1,False,False,optimal,0.11535779997939244,False,False,True
+186,8,35,11 4 4 17 9 3 12 10,True,True,optimal,0.09382990002632141,True,True,True
+187,6,25,5 5 7 19 4 10,False,False,optimal,0.09107580001000315,False,False,True
+188,7,33,5 8 11 15 5 12 10,True,True,optimal,0.0852370000211522,False,False,True
+189,3,26,17 18 17,False,False,optimal,0.07790650002425537,False,False,True
+190,3,12,3 9 12,True,True,optimal,0.04694759997073561,True,True,True
+191,3,14,11 5 12,False,False,optimal,0.05770960001973435,False,False,True
+192,2,7,7 7,True,True,optimal,0.026070699968840927,True,True,True
+193,3,22,15 10 19,False,False,optimal,0.06962629995541647,False,False,True
+194,7,19,13 1 2 1 3 9 9,True,True,optimal,0.07078469998668879,True,True,True
+195,6,27,16 5 7 5 18 3,False,False,optimal,0.09735140000702813,False,False,True
+196,7,27,15 8 5 2 7 11 6,True,True,optimal,0.08881939999992028,True,True,True
+197,4,22,20 10 5 9,False,False,optimal,0.07395920000271872,False,False,True
+198,7,34,9 7 5 9 13 12 13,True,True,optimal,0.09001350001199171,False,False,True
+199,3,21,13 20 9,False,False,optimal,0.060644299956038594,False,False,True
+200,8,49,19 20 11 8 4 3 14 19,True,True,optimal,0.1227906999993138,True,True,True
+201,3,18,14 9 13,False,False,optimal,0.060413100000005215,False,False,True
+202,6,27,7 4 18 1 20 4,True,True,optimal,0.07494140003109351,False,False,True
+203,5,27,3 14 16 5 16,False,False,optimal,0.07564359996467829,False,False,True
+204,6,37,17 6 2 14 18 17,True,True,optimal,0.093054500001017,False,False,True
+205,3,14,9 12 7,False,False,optimal,0.12995360000059009,False,False,True
+206,8,36,2 12 1 4 7 20 14 12,True,True,optimal,0.09904459997778758,True,True,True
+207,3,19,15 18 5,False,False,optimal,0.07621819997439161,False,False,True
+208,2,15,15 15,True,True,optimal,0.026450000004842877,True,True,True
+209,3,26,19 20 13,False,False,optimal,0.06301899999380112,False,False,True
+210,7,28,1 1 2 6 14 18 14,True,True,optimal,0.08284960000310093,True,True,True
+211,4,26,10 19 4 19,False,False,optimal,0.09610910003539175,False,False,True
+212,6,22,10 14 7 4 5 4,True,True,optimal,0.09073039999930188,False,False,True
+213,3,19,15 5 18,False,False,optimal,0.07670029997825623,False,False,True
+214,8,40,1 10 7 7 19 18 16 2,True,True,optimal,0.10716620000312105,False,False,True
+215,3,17,12 12 10,False,False,optimal,0.047136600012890995,False,False,True
+216,4,12,10 3 9 2,True,True,optimal,0.06859189999522641,True,True,True
+217,3,15,14 11 5,False,False,optimal,0.06095309997908771,False,False,True
+218,2,15,15 15,True,True,optimal,0.02866160002304241,True,True,True
+219,5,29,15 19 2 19 3,False,False,optimal,0.08107820001896471,False,False,True
+220,7,37,1 19 17 9 6 13 9,True,True,optimal,0.09553450002567843,True,True,True
+221,4,34,15 18 20 15,False,False,optimal,0.10013059998163953,False,False,True
+222,5,22,3 10 9 16 6,True,True,optimal,0.0748545000096783,True,True,True
+223,4,20,3 7 14 16,False,False,optimal,0.06233649997739121,False,False,True
+224,2,14,14 14,True,True,optimal,0.026268000015988946,True,True,True
+225,7,50,10 9 15 15 19 15 17,False,False,optimal,0.1739852000027895,False,False,True
+226,2,5,5 5,True,True,optimal,0.02599900000495836,True,True,True
+227,5,23,9 13 13 4 7,False,False,optimal,0.09277190000284463,False,False,True
+228,8,28,7 9 1 10 2 6 18 3,True,True,optimal,0.07654350000666454,True,True,True
+229,6,35,19 10 10 12 12 7,False,False,optimal,0.11318260000552982,False,False,True
+230,6,27,10 9 1 18 1 15,True,True,optimal,0.10599010001169518,True,True,True
+231,3,21,19 11 12,False,False,optimal,0.07561469997745007,False,False,True
+232,8,34,5 1 12 18 6 14 5 7,True,True,optimal,0.08567350002704188,False,False,True
+233,3,20,12 16 12,False,False,optimal,0.05206100002396852,False,False,True
+234,6,37,9 17 18 19 7 4,True,True,optimal,0.08586550003383309,False,False,True
+235,5,20,7 10 4 11 8,False,False,optimal,0.08076830004574731,False,False,True
+236,2,15,15 15,True,True,optimal,0.02575470000738278,True,True,True
+237,4,22,8 18 17 1,False,False,optimal,0.08025270001962781,False,False,True
+238,8,64,14 16 13 19 14 19 18 15,True,True,optimal,0.14053179998882115,True,True,True
+239,3,10,3 8 9,False,False,optimal,0.2028203000081703,False,False,True
+240,8,44,18 17 5 11 10 9 14 4,True,True,optimal,0.11269119998905808,True,True,True
+241,7,42,9 11 16 18 12 16 2,False,False,optimal,0.14820219995453954,False,False,True
+242,8,57,17 17 12 14 14 6 18 16,True,True,optimal,0.12932170002022758,False,False,True
+243,6,22,1 15 9 2 16 1,False,False,optimal,0.07070769998244941,False,False,True
+244,8,32,3 5 3 4 6 7 20 16,True,True,optimal,0.0850049999426119,False,False,True
+245,4,28,19 8 15 14,False,False,optimal,0.09564930002670735,False,False,True
+246,2,3,3 3,True,True,optimal,0.022880100004840642,True,True,True
+247,5,28,14 5 12 19 6,False,False,optimal,0.09031629998935387,False,False,True
+248,2,6,6 6,True,True,optimal,0.028457599983084947,True,True,True
+249,4,27,20 11 19 4,False,False,optimal,0.0813262999872677,False,False,True
+250,8,38,20 1 10 13 1 18 9 4,True,True,optimal,0.09126700001070276,False,False,True
+251,4,18,5 12 8 11,False,False,optimal,0.06378639995818958,False,False,True
+252,8,29,16 7 8 2 6 1 12 6,True,True,optimal,0.09592569997766986,True,True,True
+253,6,36,18 12 1 9 20 12,False,False,optimal,0.11203680001199245,False,False,True
+254,6,40,15 18 7 13 19 8,True,True,optimal,0.10946100001456216,True,True,True
+255,4,19,12 15 3 8,False,False,optimal,0.06592849997105077,False,False,True
+256,3,19,19 9 10,True,True,optimal,0.051691100001335144,True,True,True
+257,6,38,13 11 20 16 10 6,False,False,optimal,0.1312420999747701,False,False,True
+258,8,30,7 17 1 11 8 5 8 3,True,True,optimal,0.09187769994605333,True,True,True
+259,5,21,6 9 5 13 9,False,False,optimal,0.08865370001876727,False,False,True
+260,7,30,11 2 1 17 8 8 13,True,True,optimal,0.09127610002178699,False,False,True
+261,4,24,7 19 6 16,False,False,optimal,0.08884949999628589,False,False,True
+262,6,29,15 8 8 9 13 5,True,True,optimal,0.07931279996410012,False,False,True
+263,3,19,11 13 14,False,False,optimal,0.06132159999106079,False,False,True
+264,2,19,19 19,True,True,optimal,0.04752249998273328,True,True,True
+265,3,22,16 13 15,False,False,optimal,0.06055999995442107,False,False,True
+266,2,20,20 20,True,True,optimal,0.06460789998527616,True,True,True
+267,5,23,10 17 8 7 4,False,False,optimal,0.09651209996081889,False,False,True
+268,6,12,1 10 1 5 6 1,True,True,optimal,0.05022169998846948,True,True,True
+269,5,29,7 10 13 15 13,False,False,optimal,0.10866359999636188,False,False,True
+270,2,13,13 13,True,True,optimal,0.02376919996459037,True,True,True
+271,3,18,16 5 15,False,False,optimal,0.05788460001349449,False,False,True
+272,4,28,12 20 8 16,True,True,optimal,0.07260340003995225,True,True,True
+273,4,16,10 4 3 15,False,False,optimal,0.0758000000496395,False,False,True
+274,2,10,10 10,True,True,optimal,0.02827930002240464,True,True,True
+275,4,16,2 2 15 13,False,False,optimal,0.07361129997298121,False,False,True
+276,4,18,3 2 18 13,True,True,optimal,0.05745259998366237,True,True,True
+277,4,24,16 12 10 10,False,False,optimal,0.0682904000277631,False,False,True
+278,7,41,20 17 17 10 4 8 6,True,True,optimal,0.10439390002284199,False,False,True
+279,7,43,18 5 18 18 9 6 12,False,False,optimal,0.1655445999931544,False,False,True
+280,7,54,20 19 19 10 12 15 13,True,True,optimal,0.1376101999776438,False,False,True
+281,4,28,4 16 18 18,False,False,optimal,0.07088010001461953,False,False,True
+282,2,13,13 13,True,True,optimal,0.0252242999849841,True,True,True
+283,4,19,7 18 5 8,False,False,optimal,0.06608159997267649,False,False,True
+284,8,43,8 17 12 19 12 1 7 10,True,True,optimal,0.10797549999551848,False,False,True
+285,4,20,5 9 14 12,False,False,optimal,0.0600925000035204,False,False,True
+286,7,34,13 13 14 9 7 4 8,True,True,optimal,0.09026339999400079,False,False,True
+287,6,24,7 9 6 7 14 5,False,False,optimal,0.09210529999108985,False,False,True
+288,5,35,19 17 18 4 12,True,True,optimal,0.10254799999529496,True,True,True
+289,5,38,7 15 14 20 20,False,False,optimal,0.11389190005138516,False,False,True
+290,2,18,18 18,True,True,optimal,0.025272399943787605,True,True,True
+291,5,31,6 20 10 13 13,False,False,optimal,0.09551160002592951,False,False,True
+292,5,26,7 16 19 6 4,True,True,optimal,0.07322570000542328,False,False,True
+293,5,20,11 6 2 6 15,False,False,optimal,0.08652569999685511,False,False,True
+294,6,29,17 2 2 12 16 9,True,True,optimal,0.0837090999702923,False,False,True
+295,3,23,20 11 15,False,False,optimal,0.07615320000331849,False,False,True
+296,6,36,13 19 20 11 4 5,True,True,optimal,0.08838039997499436,True,True,True
+297,3,21,18 12 12,False,False,optimal,0.06824849999975413,False,False,True
+298,8,38,4 6 16 15 13 4 4 14,True,True,optimal,0.09487540001282468,False,False,True
+299,5,22,18 5 2 1 18,False,False,optimal,0.08693300001323223,False,False,True

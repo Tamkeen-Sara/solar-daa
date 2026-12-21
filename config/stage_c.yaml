@@ -1,0 +1,30 @@
+# Stage C configuration (owner: Sana).
+# The iteration budget I was chosen by experiments/part2/sa_budget_tuning.py
+# (milestone M6): it is the smallest tested I whose mean gap to the ILP meets
+# the T2 target of 3 percent on synthetic days without an import budget. The
+# other annealing values are still provisional starting points.
+
+annealing:
+  iterations: 100           # iteration budget I (tuned, see the note above)
+  cooling: geometric        # "geometric" or "log"
+  t0: 50.0                  # starting temperature, Rs
+  alpha: 0.995              # geometric cooling factor, temp <- alpha * temp
+  log_c: 50.0               # log cooling constant, temp_t = c / log(1 + t), Rs
+  shift_prob: 0.8           # probability that a move is a shift rather than a swap
+
+ilp:
+  time_limit_s: 60          # CBC time limit per day, seconds
+  max_jobs_ground_truth: 12 # days with more jobs are not used as ILP ground truth
+
+brute_force:
+  max_jobs: 6
+
+dropping:
+  knapsack_unit_kwh: 0.01   # weight unit for the knapsack DP, kWh
+
+# Illustrative synthetic day settings. These are not measured values.
+synthetic:
+  solar_peak_kw: 3.0        # peak of the solar bell curve, kW
+  p_max_kw: 5.0             # inverter power cap, kW
+  min_jobs: 1
+  max_jobs: 12

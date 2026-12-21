@@ -31,3 +31,18 @@ class YearPlan:
     protected: list[bool]      # billed on protected schedule in month m
     monthly_cost: list[float]  # Bill_m + Gamma_m in Rs
     annual_cost: float
+
+@dataclass
+class DaySchedule:
+    # Stage C's result for one day (Sana). Energy values are in kWh for the
+    # whole day, money values are in Rs. Import and export are computed
+    # before any battery action, which Stage D applies afterwards.
+    starts: dict[int, int]     # job id -> start slot, for kept jobs
+    dropped: list[int]         # ids of dropped jobs
+    load_kw: np.ndarray        # [T] total household load after scheduling (fixed + jobs)
+    import_kwh: float          # grid energy imported this day, before any battery
+    export_kwh: float          # energy exported this day, before any battery
+    energy_cost: float         # sum over slots of Delta (c g - r e), Rs
+    comfort_cost: float        # deferral cost plus drop penalties, Rs
+    feasible: bool             # False if the budget cannot be met even with every job dropped
+    method: str                # "greedy", "greedy_sa", "ilp", "brute_force"
