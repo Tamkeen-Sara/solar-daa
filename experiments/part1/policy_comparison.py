@@ -6,7 +6,7 @@ with the greedy and fixed rule planners under the current policy.
 
 --tables synthetic builds tables from each home's monthly demand D_m with
 src/stage_b/synthetic.py; every output row is labelled "synthetic". Homes with
-fewer than 12 months of data are skipped and listed.
+fewer than 12 months of data are skipped and listed, with either kind of table.
 --tables real reads tables produced by evaluate() (Stage D) from --tables-dir, one
 pickle per home and policy named {home_id}_{policy}.pkl holding a dict with keys
 gamma, exports and imports.
@@ -103,7 +103,7 @@ def main() -> int:
     skipped = []
     for h in resolve_homes(args.homes):
         m = load_meta(h)
-        if args.tables == "synthetic" and len(m["monthly_kwh"]) < 12:
+        if len(m["monthly_kwh"]) < 12:
             skipped.append(f"{h} ({len(m['monthly_kwh'])} months)")
             continue
         homes[h] = float(m["sanctioned_kw"])

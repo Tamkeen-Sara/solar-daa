@@ -164,6 +164,32 @@ their tables are the same: the same pickle can be saved under both names.
   Download the Lahore and Islamabad station files into `data/raw/worldbank/`.
   Not used yet.
 
+## 11. Stage A to Stage C to Stage B pipeline (decided, provisional)
+
+Sana's Stage C was merged on 2026-12-21. `src/pipeline/stage_c_tables.py` runs it
+on real Stage A days and builds the monthly tables Stage B needs, so the chain
+runs end to end before Stage D exists (`experiments/pipeline/run_pipeline.py`,
+results in `results/pipeline/`). This answers Stage C item 12 below: Stage A's
+`load_home` is `src.stage_a.pipeline.load_home`, and the conversion from
+`HomeData` to Stage C days is in that module. Sana's `--data real` option still
+stops, and can call this module if she wants to.
+
+Choices made there, to be replaced by Mehreen's `evaluate()`:
+- No battery. The PV size is a command line input (0 and 5 kW were run).
+- The monthly cap is split into daily budgets: each day keeps its fixed-load
+  imports, and the rest is shared in proportion to the imports its jobs add
+  when unconstrained. The month cannot move budget between days afterwards.
+- The import price within a month is the marginal price of the cap's slab
+  (Assumption A2), on the protected schedule when the cap is at most 200 units.
+  So both `raised_250` scenarios use the same tables.
+- The household power limit `p_max` is the sanctioned load.
+- Months with days removed by cleaning are scaled up to the calendar month.
+- `pulp` is pinned below version 4 in `pyproject.toml`, because version 4 no
+  longer includes the CBC solver Stage C calls.
+
+Finding: 31 of the 38 full-year homes have no metered movable appliance, so
+Stage C has nothing to schedule in them (see `results/pipeline/RESULTS_NOTES.md`).
+
 ## Stage C
 
 1. `src/common/types.py` did not exist locally when Stage C work started, and was created with `Job` copied exactly from the agreed interface, plus the new `DaySchedule`. Resolved (2026-12-21): merged with the team's real copy of this file (Tamkeen's), which already had `Job`, `HomeData` and `YearPlan`. `DaySchedule` has been appended to that file; `Job`, `HomeData` and `YearPlan` are unchanged.
