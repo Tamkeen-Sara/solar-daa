@@ -18,7 +18,7 @@ Run from the repository root:
 from __future__ import annotations
 
 import _common  # noqa: F401  (puts src/ on the import path)
-from _common import METHOD_STYLE, RESULTS_DIR, base_parser, check_data_source, style_axes, write_csv
+from _common import data_label, METHOD_STYLE, results_dir, base_parser, check_data_source, style_axes, write_csv
 from _gaps import make_day_set, run_method, scale_defer_weights, summarise
 
 import matplotlib
@@ -36,6 +36,7 @@ def main() -> None:
     parser.add_argument("--scales", type=float, nargs="+", default=list(SCALES))
     args = parser.parse_args()
     data_label = check_data_source(args)
+    out_dir = results_dir(args)
 
     days = make_day_set(args.days, args.seed, "unconstrained")
     rows = []
@@ -70,9 +71,9 @@ def main() -> None:
                   f"comfort {rows[-1]['mean_comfort_cost_rs']:6.2f} Rs "
                   f"deferral {rows[-1]['mean_deferral_h']:5.2f} h", flush=True)
 
-    write_csv(RESULTS_DIR / "sensitivity_omega.csv", rows)
-    plot(rows, RESULTS_DIR / "sensitivity_omega.png")
-    print(f"Wrote the comfort weight sensitivity to {RESULTS_DIR}.")
+    write_csv(out_dir / "sensitivity_omega.csv", rows)
+    plot(rows, out_dir / "sensitivity_omega.png")
+    print(f"Wrote the comfort weight sensitivity to {out_dir}.")
 
 
 def plot(rows: list[dict], path) -> None:
@@ -99,7 +100,7 @@ def plot(rows: list[dict], path) -> None:
         style_axes(ax)
     axes[0].legend(frameon=False, fontsize=9, loc="lower left")
     fig.suptitle("Sensitivity to comfort weights, days without an import budget "
-                 "(synthetic days, illustrative prices)", fontsize=10, color="#555555", x=0.01, ha="left")
+                 f"({data_label()})", fontsize=10, color="#555555", x=0.01, ha="left")
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)

@@ -41,6 +41,9 @@ def main() -> None:
     parser.add_argument("--partition-max-value", type=int, default=6,
                         help="Largest PARTITION integer, which sets the job durations in slots.")
     args = parser.parse_args()
+    if args.data != "synthetic":
+        raise SystemExit("This experiment needs days with an exact number of jobs n; "
+                         "--data real does not apply.")
     data_label = check_data_source(args)
 
     rows = []

@@ -1,0 +1,13 @@
+group,window_delta_slots,method,days_used,days_excluded,mean_window_slack_slots,mean_energy_cost_rs,mean_total_cost_rs,mean_dropped,total_dropped,data
+unconstrained,-2,greedy_sa,200,0,1.439704675963905,137.2538148511584,137.40381485115842,0.0,0,"real days, House9, PV 5 kW, no battery, S.R.O. 279(I)/2026 prices"
+unconstrained,-2,ilp,200,0,1.439704675963905,137.2538148511584,137.40381485115842,0.0,0,"real days, House9, PV 5 kW, no battery, S.R.O. 279(I)/2026 prices"
+unconstrained,0,greedy_sa,200,0,4.873666940114848,135.79538209904578,136.92038209904578,0.0,0,"real days, House9, PV 5 kW, no battery, S.R.O. 279(I)/2026 prices"
+unconstrained,0,ilp,200,0,4.873666940114848,135.98469859300894,136.80969859300893,0.0,0,"real days, House9, PV 5 kW, no battery, S.R.O. 279(I)/2026 prices"
+unconstrained,2,greedy_sa,200,0,7.616078753076292,135.62115818004577,136.84615818004576,0.0,0,"real days, House9, PV 5 kW, no battery, S.R.O. 279(I)/2026 prices"
+unconstrained,2,ilp,200,0,7.616078753076292,135.81047467400896,136.73547467400894,0.0,0,"real days, House9, PV 5 kW, no battery, S.R.O. 279(I)/2026 prices"
+budget,-2,greedy_sa,200,0,1.4261501210653753,111.03158920835638,762.1815892083564,3.255,651,"real days, House9, PV 5 kW, no battery, S.R.O. 279(I)/2026 prices"
+budget,-2,ilp,200,0,1.4261501210653753,111.3300564660345,713.6800564660344,3.005,601,"real days, House9, PV 5 kW, no battery, S.R.O. 279(I)/2026 prices"
+budget,0,greedy_sa,200,0,4.865213882163035,111.4333538853758,737.4833538853759,3.125,625,"real days, House9, PV 5 kW, no battery, S.R.O. 279(I)/2026 prices"
+budget,0,ilp,200,0,4.865213882163035,113.27694258842496,549.901942588425,2.12,424,"real days, House9, PV 5 kW, no battery, S.R.O. 279(I)/2026 prices"
+budget,2,greedy_sa,200,0,7.610169491525424,111.46034472168569,736.6353447216857,3.12,624,"real days, House9, PV 5 kW, no battery, S.R.O. 279(I)/2026 prices"
+budget,2,ilp,200,0,7.610169491525424,115.5288272620175,366.30382726201753,1.05,210,"real days, House9, PV 5 kW, no battery, S.R.O. 279(I)/2026 prices"

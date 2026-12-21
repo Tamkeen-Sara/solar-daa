@@ -29,7 +29,7 @@ import statistics
 import time
 
 import _common  # noqa: F401  (puts src/ on the import path)
-from _common import METHOD_STYLE, RESULTS_DIR, base_parser, check_data_source, style_axes, write_csv
+from _common import data_label, METHOD_STYLE, make_day, results_dir, base_parser, check_data_source, style_axes, write_csv
 from _gaps import DEFAULT_BUDGET_FRACTION, summarise
 
 import matplotlib
@@ -42,7 +42,7 @@ from src.stage_c.annealing import AnnealParams, anneal  # noqa: E402
 from src.stage_c.config import load_config  # noqa: E402
 from src.stage_c.greedy import greedy_place  # noqa: E402
 from src.stage_c.schedule import schedule_day  # noqa: E402
-from src.stage_c.synthetic import budget_from_fraction, generate_day  # noqa: E402
+from src.stage_c.synthetic import budget_from_fraction  # noqa: E402
 
 GREEDY_TARGET_S = 0.010
 
@@ -73,6 +73,7 @@ def main() -> None:
                         help="Share of days that get a binding budget (to include the dropping step).")
     args = parser.parse_args()
     data_label = check_data_source(args)
+    out_dir = results_dir(args)
 
     config = load_config()
     params = AnnealParams.from_config(config)
@@ -81,11 +82,11 @@ def main() -> None:
         n_days = args.days if resolution == "hourly" else max(1, args.days // 5)
         # Warm-up runs, not timed.
         for i in range(5):
-            day = generate_day(args.seed + i, slot_hours=slot_hours)
+            day = make_day(args.seed + i, slot_hours=slot_hours)
             schedule_day(day.jobs, day.fixed_load, day.solar, day.price, day.buyback, day.p_max,
                          math.inf, slot_hours=slot_hours, method="greedy_sa")
         for i in range(n_days):
-            day = generate_day(args.seed + i, slot_hours=slot_hours)
+            day = make_day(args.seed + i, slot_hours=slot_hours)
             budget_day = (i % 10) < round(10 * args.budget_share)
             budget = budget_from_fraction(day, DEFAULT_BUDGET_FRACTION) if budget_day else math.inf
             common = (day.fixed_load, day.solar, day.price, day.buyback, day.p_max)
@@ -143,15 +144,15 @@ def main() -> None:
                     "machine": f"{platform.processor() or platform.machine()}; Python {platform.python_version()}",
                     "data": data_label,
                 })
-    write_csv(RESULTS_DIR / "t5_stage_c_runtime_days.csv", rows)
-    write_csv(RESULTS_DIR / "t5_stage_c_runtime_summary.csv", summary)
-    plot(rows, params.iterations, RESULTS_DIR / "t5_stage_c_runtime.png")
+    write_csv(out_dir / "t5_stage_c_runtime_days.csv", rows)
+    write_csv(out_dir / "t5_stage_c_runtime_summary.csv", summary)
+    plot(rows, params.iterations, out_dir / "t5_stage_c_runtime.png")
 
     for row in summary:
         print(f"{row['resolution']:6s} {row['step']:24s} {row['days']:9s} n={row['n']:4d} "
               f"mean={row['mean_ms']:8.3f} ms median={row['median_ms']:8.3f} ms "
               f"p95={row['p95_ms']:8.3f} ms max={row['max_ms']:8.3f} ms {row['target_met_max']}")
-    print(f"Wrote T5 results to {RESULTS_DIR}.")
+    print(f"Wrote T5 results to {out_dir}.")
 
 
 def plot(rows: list[dict], iterations: int, path) -> None:
@@ -180,7 +181,7 @@ def plot(rows: list[dict], iterations: int, path) -> None:
     ax.set_xticks(range(1, 13))
     style_axes(ax)
     ax.legend(frameon=False, fontsize=9, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=2)
-    ax.set_title("T5: Stage C runtime per day at hourly resolution (synthetic days, illustrative prices)",
+    ax.set_title(f"T5: Stage C runtime per day at hourly resolution ({data_label()})",
                  fontsize=10, color="#555555", loc="left")
     fig.tight_layout()
     fig.savefig(path, dpi=150)

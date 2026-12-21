@@ -23,7 +23,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 import _common  # noqa: F401  (puts src/ on the import path)
-from _common import METHOD_STYLE, RESULTS_DIR, base_parser, check_data_source, style_axes, write_csv
+from _common import data_label, METHOD_STYLE, results_dir, base_parser, check_data_source, style_axes, write_csv
 from _gaps import make_day_set, relative_gap, run_method, summarise, total_cost
 
 import matplotlib
@@ -50,6 +50,7 @@ def main() -> None:
     parser.add_argument("--budgets", type=int, nargs="+", default=list(BUDGETS), help="Iteration budgets I.")
     args = parser.parse_args()
     data_label = check_data_source(args)
+    out_dir = results_dir(args)
 
     base = AnnealParams.from_config(load_config())
     day_sets = {
@@ -99,8 +100,8 @@ def main() -> None:
     chosen = min(passing) if passing else None
     for row in rows:
         row["recommended"] = row["iterations"] == chosen
-    write_csv(RESULTS_DIR / "sa_budget_tuning.csv", rows)
-    plot(rows, chosen, RESULTS_DIR / "sa_budget_tuning.png")
+    write_csv(out_dir / "sa_budget_tuning.csv", rows)
+    plot(rows, chosen, out_dir / "sa_budget_tuning.png")
     if chosen is None:
         print("No tested budget meets the T2 target on unconstrained days.")
     else:
@@ -138,7 +139,7 @@ def plot(rows: list[dict], chosen: int | None, path) -> None:
     ax_time.set_yscale("log")
     ax_time.yaxis.set_major_formatter(lambda value, _: f"{value:g}")
     ax_gap.legend(frameon=False, fontsize=9)
-    fig.suptitle("Annealing iteration budget (synthetic days, illustrative prices)",
+    fig.suptitle(f"Annealing iteration budget ({data_label()})",
                  fontsize=10, color="#555555", x=0.01, ha="left")
     fig.tight_layout()
     fig.savefig(path, dpi=150)

@@ -21,7 +21,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 import _common  # noqa: F401  (puts src/ on the import path)
-from _common import METHOD_STYLE, RESULTS_DIR, base_parser, check_data_source, style_axes, write_csv
+from _common import data_label, METHOD_STYLE, results_dir, base_parser, check_data_source, style_axes, write_csv
 from _gaps import make_day_set, relative_gap, run_method, summarise, total_cost
 
 import matplotlib
@@ -46,6 +46,7 @@ def main() -> None:
     parser.add_argument("--budgets", type=int, nargs="+", default=list(BUDGETS), help="Iteration budgets I.")
     args = parser.parse_args()
     data_label = check_data_source(args)
+    out_dir = results_dir(args)
 
     base = AnnealParams.from_config(load_config())
     days = make_day_set(args.days, args.seed, "unconstrained")
@@ -86,9 +87,9 @@ def main() -> None:
             print(f"I={iterations:6d} {cooling:9s} mean gap {100 * gap_stats['mean']:6.3f}% "
                   f"runtime {rows[-1]['mean_runtime_ms']:7.2f} ms", flush=True)
 
-    write_csv(RESULTS_DIR / "sa_cooling_ablation.csv", rows)
-    plot(rows, RESULTS_DIR / "sa_cooling_ablation.png")
-    print(f"Wrote the cooling ablation to {RESULTS_DIR}.")
+    write_csv(out_dir / "sa_cooling_ablation.csv", rows)
+    plot(rows, out_dir / "sa_cooling_ablation.png")
+    print(f"Wrote the cooling ablation to {out_dir}.")
 
 
 def plot(rows: list[dict], path) -> None:
@@ -112,7 +113,7 @@ def plot(rows: list[dict], path) -> None:
     ax_gap.set_ylim(bottom=0)
     ax_gap.legend(frameon=False, fontsize=9)
     fig.suptitle("Annealing cooling ablation, days without an import budget "
-                 "(synthetic days, illustrative prices)", fontsize=10, color="#555555", x=0.01, ha="left")
+                 f"({data_label()})", fontsize=10, color="#555555", x=0.01, ha="left")
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)

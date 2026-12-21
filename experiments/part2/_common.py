@@ -27,6 +27,10 @@ if str(REPO_ROOT) not in sys.path:
 
 SYNTHETIC_LABEL = "synthetic days, illustrative prices"
 
+# Set by check_data_source for --data real: the home, PV size and tariff, plus the
+# real day sources already loaded, one per slot length.
+_REAL: dict = {}
+
 
 def base_parser(description: str) -> argparse.ArgumentParser:
     """Return an argument parser with the data-source options every script accepts."""
@@ -36,30 +40,73 @@ def base_parser(description: str) -> argparse.ArgumentParser:
     parser.add_argument("--home", type=str, default=None,
                         help="Home id for --data real.")
     parser.add_argument("--seed", type=int, default=0, help="Base random seed.")
+    parser.add_argument("--pv-kw", type=float, default=5.0,
+                        help="Installed PV in kW for --data real (illustrative, not sized).")
     return parser
 
 
 def check_data_source(args: argparse.Namespace) -> str:
-    """Return a label for the data source, or stop with a clear message if it is not available yet.
+    """Return a label for the data source and, for --data real, load the home's days.
 
-    Real days need Stage A's load_home(home_id), which is owned by Tamkeen.
-    Until it exists, only synthetic days can be used.
+    Real days come from Stage A through src/pipeline/real_days.py: days of the home
+    that have at least one movable job, with PVGIS solar times --pv-kw and the
+    tariff in config/tariffs.yaml.
     """
+    _REAL.clear()
     if args.data == "synthetic":
         return SYNTHETIC_LABEL
     if args.home is None:
-        raise SystemExit("--data real needs --home <id>.")
+        raise SystemExit("--data real needs --home <id>, for example --home House9.")
+    from src.common.tariff import load_tariff
+
+    tariff = load_tariff(str(REPO_ROOT / "config" / "tariffs.yaml"))
+    _REAL.update(home=args.home, pv_kw=args.pv_kw, tariff=tariff, sources={})
     try:
-        from src.stage_a import load_home  # noqa: F401
-    except ImportError as error:
-        raise SystemExit(
-            "Real data needs Stage A's load_home(home_id), which is not available yet. "
-            "Run with --data synthetic for now."
-        ) from error
-    raise SystemExit(
-        "Stage A is present, but the conversion from HomeData to Stage C days is not written yet. "
-        "See OPEN_QUESTIONS.md under Stage C."
-    )
+        source = _real_source(1.0)
+    except (FileNotFoundError, ValueError) as error:
+        _REAL.clear()
+        raise SystemExit(str(error)) from error
+    print(f"Real days: {args.home}, {len(source)} days with movable jobs, PV {args.pv_kw:g} kW.")
+    return source.label
+
+
+def _real_source(slot_hours: float):
+    from src.pipeline.real_days import RealDays
+
+    sources = _REAL["sources"]
+    if slot_hours not in sources:
+        sources[slot_hours] = RealDays(_REAL["home"], _REAL["pv_kw"], _REAL["tariff"],
+                                       slot_hours=slot_hours)
+    return sources[slot_hours]
+
+
+def make_day(seed: int, n_jobs: int | None = None, **kwargs):
+    """A day for this seed: synthetic by default, or a real day after --data real.
+
+    Takes the same arguments as src.stage_c.synthetic.generate_day. For real days
+    n_jobs and price_case are ignored, because a real day has its own jobs and prices.
+    """
+    if not _REAL:
+        from src.stage_c.synthetic import generate_day
+
+        return generate_day(seed, n_jobs, **kwargs)
+    return _real_source(kwargs.get("slot_hours", 1.0))(seed, n_jobs, **kwargs)
+
+
+def data_label() -> str:
+    """The label of the data source in use, for plot titles."""
+    if not _REAL:
+        return SYNTHETIC_LABEL
+    return _real_source(1.0).label
+
+
+def results_dir(args: argparse.Namespace) -> Path:
+    """results/part2 for synthetic days, results/part2/real/<home>_pv<kW> for real days."""
+    if args.data == "synthetic":
+        return RESULTS_DIR
+    out = RESULTS_DIR / "real" / f"{args.home.replace(':', '_')}_pv{args.pv_kw:g}"
+    out.mkdir(parents=True, exist_ok=True)
+    return out
 
 
 def write_csv(path: Path, rows: Iterable[dict]) -> None:

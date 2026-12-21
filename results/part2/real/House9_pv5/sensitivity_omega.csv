@@ -1,0 +1,7 @@
+omega_scale,method,days_used,days_excluded,mean_energy_cost_rs,mean_comfort_cost_rs,mean_total_cost_rs,mean_deferral_h,share_jobs_deferred_pct,data
+0.5,greedy_sa,200,0,133.77630100182242,2.1,135.8763010018224,0.13781788351107466,8.695652173913043,"real days, House9, PV 5 kW, no battery, S.R.O. 279(I)/2026 prices"
+0.5,ilp,200,0,133.74051100743404,2.1,135.84051100743403,0.13781788351107466,8.777686628383922,"real days, House9, PV 5 kW, no battery, S.R.O. 279(I)/2026 prices"
+1.0,greedy_sa,200,0,135.79538209904578,1.125,136.92038209904578,0.03691550451189499,3.199343724364233,"real days, House9, PV 5 kW, no battery, S.R.O. 279(I)/2026 prices"
+1.0,ilp,200,0,135.98469859300894,0.825,136.80969859300893,0.027071369975389663,2.3789991796554553,"real days, House9, PV 5 kW, no battery, S.R.O. 279(I)/2026 prices"
+2.0,greedy_sa,200,0,136.95282916119947,0.25,137.20282916119947,0.004101722723543888,0.3281378178835111,"real days, House9, PV 5 kW, no battery, S.R.O. 279(I)/2026 prices"
+2.0,ilp,200,0,136.95282916119947,0.25,137.20282916119947,0.004101722723543888,0.3281378178835111,"real days, House9, PV 5 kW, no battery, S.R.O. 279(I)/2026 prices"

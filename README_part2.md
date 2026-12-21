@@ -90,19 +90,30 @@ the affected scripts re-run.
 
 ## 4. Switching from synthetic to real data
 
-Every script above accepts `--data real --home <id>`, for example:
+Every script except `reduction_check.py` and `runtime_vs_n.py` accepts
+`--data real --home <id>`, for example:
 
 ```
-python experiments/part2/t2_optimality_gap.py --data real --home 42
+python experiments/part2/t2_optimality_gap.py --data real --home House9 --days 339
 ```
 
-Right now this stops with a clear error message instead of running. Real
-days need Tamkeen's `load_home(home_id)` function and the `HomeData` format
-from Stage A, and these do not exist yet (open question 12 in
-`OPEN_QUESTIONS.md`). Once they exist, the conversion from a `HomeData` object
-to the Stage C day inputs (fixed load, solar, jobs and import price per day)
-still needs to be written; it is not part of this repository yet. Until then,
-every result in `results/part2/` is from the synthetic day generator in
-`src/stage_c/synthetic.py`, using the illustrative appliance, price and
-inverter settings described there and in `config/stage_c.yaml`, and this is
-labelled on every row of every CSV in `results/part2/`.
+Real days come from Stage A (`load_home`) through `src/pipeline/real_days.py`:
+
+- Only days with at least one movable job are used. Each seed picks one of them
+  in a fixed shuffled order, so a run is reproducible; asking for more days than
+  the home has reuses days.
+- Solar is the home's PVGIS profile times `--pv-kw` (default 5 kW, illustrative,
+  not sized), with no battery.
+- The import price is flat over the day at the marginal price of the slab the
+  month's demand falls in (Assumption A2, `config/tariffs.yaml`), and the buyback
+  is the tariff's. `p_max` is the home's sanctioned load.
+- `n_jobs` and `price_case` are ignored, because a real day has its own jobs and
+  prices. Import budgets are set by each script exactly as for synthetic days.
+
+Output goes to `results/part2/real/<home>_pv<kW>/`, so the synthetic results in
+`results/part2/` are never overwritten, and plot titles name the home.
+
+Only 7 of the 38 full-year PRECON homes have movable jobs (House9, House16,
+House21, House29, House32, House36 and House37); a home without them is refused with a
+message. `reduction_check.py` (PARTITION instances) and `runtime_vs_n.py` (an exact
+number of jobs per day) do not apply to real days and say so.

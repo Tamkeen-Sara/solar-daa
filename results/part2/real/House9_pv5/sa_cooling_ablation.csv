@@ -1,0 +1,7 @@
+iterations,cooling,t0_rs,alpha,log_c_rs,days_used,days_excluded,mean_gap_pct,median_gap_pct,p95_gap_pct,share_days_optimal_pct,mean_abs_gap_rs,mean_runtime_ms,data
+300,geometric,50.0,0.995,50.0,300,0,0.07401083300283999,0.0,0.0,97.33333333333333,0.08150014909237054,2.2992386665767603,"real days, House9, PV 5 kW, no battery, S.R.O. 279(I)/2026 prices"
+300,log,50.0,0.995,50.0,300,0,0.07401083300283999,0.0,0.0,97.33333333333333,0.08150014909237054,2.44172699994427,"real days, House9, PV 5 kW, no battery, S.R.O. 279(I)/2026 prices"
+1000,geometric,50.0,0.995,50.0,300,0,0.033992886056729,0.0,0.0,98.66666666666667,0.02230788844435434,5.846457666593778,"real days, House9, PV 5 kW, no battery, S.R.O. 279(I)/2026 prices"
+1000,log,50.0,0.995,50.0,300,0,0.07401083300283999,0.0,0.0,97.33333333333333,0.08150014909237054,9.48406866663087,"real days, House9, PV 5 kW, no battery, S.R.O. 279(I)/2026 prices"
+3000,geometric,50.0,0.995,50.0,300,0,0.0,0.0,0.0,100.0,0.0,18.10149799989934,"real days, House9, PV 5 kW, no battery, S.R.O. 279(I)/2026 prices"
+3000,log,50.0,0.995,50.0,300,0,0.07194034422190537,0.0,0.0,97.66666666666667,0.07373184909237035,15.776088000069043,"real days, House9, PV 5 kW, no battery, S.R.O. 279(I)/2026 prices"

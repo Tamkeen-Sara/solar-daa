@@ -20,10 +20,11 @@ import time
 from dataclasses import dataclass, replace
 
 import _common  # noqa: F401  (puts src/ on the import path)
+from _common import make_day
 
 from src.common.types import DaySchedule, Job  # noqa: E402
 from src.stage_c.schedule import ScheduleDetails, schedule_day_detailed  # noqa: E402
-from src.stage_c.synthetic import SyntheticDay, budget_from_fraction, generate_day  # noqa: E402
+from src.stage_c.synthetic import SyntheticDay, budget_from_fraction  # noqa: E402
 
 BUDGET_GROUPS = ("unconstrained", "budget")
 
@@ -66,7 +67,7 @@ def make_day_set(n_days: int, seed: int, group: str,
     offset = 0 if group == "unconstrained" else 500_000
     days = []
     for i in range(n_days):
-        day = generate_day(seed + offset + i, price_case=price_case)
+        day = make_day(seed + offset + i, price_case=price_case)
         budget = math.inf if group == "unconstrained" else budget_from_fraction(day, budget_fraction)
         days.append(GapDay(index=i, day=day, budget_kwh=budget, group=group))
     return days

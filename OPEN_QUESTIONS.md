@@ -171,8 +171,9 @@ on real Stage A days and builds the monthly tables Stage B needs, so the chain
 runs end to end before Stage D exists (`experiments/pipeline/run_pipeline.py`,
 results in `results/pipeline/`). This answers Stage C item 12 below: Stage A's
 `load_home` is `src.stage_a.pipeline.load_home`, and the conversion from
-`HomeData` to Stage C days is in that module. Sana's `--data real` option still
-stops, and can call this module if she wants to.
+`HomeData` to Stage C days is in that module. Sana's experiment scripts now
+run on real days with `--data real --home <id>` (`src/pipeline/real_days.py`,
+README_part2.md section 4), writing to `results/part2/real/`.
 
 Choices made there, to be replaced by Mehreen's `evaluate()`:
 - No battery. The PV size is a command line input (0 and 5 kW were run).

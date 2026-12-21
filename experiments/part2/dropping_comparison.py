@@ -25,7 +25,7 @@ Run from the repository root:
 from __future__ import annotations
 
 import _common  # noqa: F401  (puts src/ on the import path)
-from _common import METHOD_STYLE, RESULTS_DIR, base_parser, check_data_source, style_axes, write_csv
+from _common import data_label, METHOD_STYLE, make_day, results_dir, base_parser, check_data_source, style_axes, write_csv
 from _gaps import GapDay, run_method, summarise, total_cost
 
 import matplotlib
@@ -34,7 +34,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
-from src.stage_c.synthetic import budget_from_fraction, generate_day  # noqa: E402
+from src.stage_c.synthetic import budget_from_fraction  # noqa: E402
 
 FRACTIONS = (0.1, 0.3, 0.5)
 METHODS = ("knapsack", "density", "ilp")
@@ -53,13 +53,14 @@ def main() -> None:
     parser.add_argument("--min-jobs", type=int, default=4, help="Fewest jobs per day, so dropping has choices.")
     args = parser.parse_args()
     data_label = check_data_source(args)
+    out_dir = results_dir(args)
 
     rows = []
     rng = np.random.default_rng(args.seed)
     for fraction in args.fractions:
         for i in range(args.days):
             seed = args.seed + 700_000 + i
-            day = generate_day(seed, n_jobs=int(rng.integers(args.min_jobs, 13)))
+            day = make_day(seed, n_jobs=int(rng.integers(args.min_jobs, 13)))
             gap_day = GapDay(index=i, day=day, budget_kwh=budget_from_fraction(day, fraction), group="budget")
             total_value = sum(job.drop_penalty for job in day.jobs)
             for method in METHODS:
@@ -92,14 +93,14 @@ def main() -> None:
         print(f"fraction {fraction}: {args.days} days done.", flush=True)
 
     summary = summarise_rows(rows, args.fractions, data_label)
-    write_csv(RESULTS_DIR / "dropping_comparison_days.csv", rows)
-    write_csv(RESULTS_DIR / "dropping_comparison_summary.csv", summary)
-    plot(summary, args.fractions, RESULTS_DIR / "dropping_comparison.png")
+    write_csv(out_dir / "dropping_comparison_days.csv", rows)
+    write_csv(out_dir / "dropping_comparison_summary.csv", summary)
+    plot(summary, args.fractions, out_dir / "dropping_comparison.png")
     for row in summary:
         print(f"fraction {row['budget_fraction']:.1f} {row['method']:9s} kept {row['mean_kept_value_share_pct']:6.2f}% "
               f"dropped {row['mean_dropped']:5.2f} cost {row['mean_total_cost_rs']:7.2f} Rs "
               f"runtime {row['mean_runtime_ms']:7.2f} ms repair runs {row['repair_ran_pct']}")
-    print(f"Wrote the dropping comparison to {RESULTS_DIR}.")
+    print(f"Wrote the dropping comparison to {out_dir}.")
 
 
 def summarise_rows(rows: list[dict], fractions: list[float], data_label: str) -> list[dict]:
@@ -160,7 +161,7 @@ def plot(summary: list[dict], fractions: list[float], path) -> None:
     ax_time.set_ylabel("Mean time per day (ms, log scale)")
     ax_time.set_yscale("log")
     ax_value.legend(frameon=False, fontsize=9, loc="upper left", ncol=3)
-    fig.suptitle("Job dropping on days with tight import budgets (synthetic days, illustrative prices)",
+    fig.suptitle(f"Job dropping on days with tight import budgets ({data_label()})",
                  fontsize=10, color="#555555", x=0.01, ha="left")
     fig.tight_layout()
     fig.savefig(path, dpi=150)

@@ -20,7 +20,7 @@ Run from the repository root:
 from __future__ import annotations
 
 import _common  # noqa: F401  (puts src/ on the import path)
-from _common import METHOD_STYLE, RESULTS_DIR, base_parser, check_data_source, style_axes, write_csv
+from _common import data_label, METHOD_STYLE, results_dir, base_parser, check_data_source, style_axes, write_csv
 from _gaps import BUDGET_GROUPS, change_windows, make_day_set, run_method, summarise, total_cost
 
 import matplotlib
@@ -39,6 +39,7 @@ def main() -> None:
     parser.add_argument("--deltas", type=int, nargs="+", default=list(DELTAS))
     args = parser.parse_args()
     data_label = check_data_source(args)
+    out_dir = results_dir(args)
 
     rows = []
     for group in BUDGET_GROUPS:
@@ -74,9 +75,9 @@ def main() -> None:
                       f"total {rows[-1]['mean_total_cost_rs']:7.2f} Rs dropped {rows[-1]['mean_dropped']:5.2f}",
                       flush=True)
 
-    write_csv(RESULTS_DIR / "sensitivity_windows.csv", rows)
-    plot(rows, RESULTS_DIR / "sensitivity_windows.png")
-    print(f"Wrote the window sensitivity to {RESULTS_DIR}.")
+    write_csv(out_dir / "sensitivity_windows.csv", rows)
+    plot(rows, out_dir / "sensitivity_windows.png")
+    print(f"Wrote the window sensitivity to {out_dir}.")
 
 
 def plot(rows: list[dict], path) -> None:
@@ -102,7 +103,7 @@ def plot(rows: list[dict], path) -> None:
             ax.set_ylim(bottom=0)
             style_axes(ax)
     axes[0][0].legend(frameon=False, fontsize=9, loc="lower left")
-    fig.suptitle("Sensitivity to flexibility windows (synthetic days, illustrative prices)",
+    fig.suptitle(f"Sensitivity to flexibility windows ({data_label()})",
                  fontsize=10, color="#555555", x=0.01, ha="left")
     fig.tight_layout()
     fig.savefig(path, dpi=150)

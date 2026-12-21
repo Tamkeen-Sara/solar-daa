@@ -27,7 +27,7 @@ Run from the repository root:
 from __future__ import annotations
 
 import _common  # noqa: F401  (puts src/ on the import path)
-from _common import METHOD_STYLE, RESULTS_DIR, base_parser, check_data_source, style_axes, write_csv
+from _common import data_label, METHOD_STYLE, results_dir, base_parser, check_data_source, style_axes, write_csv
 from _gaps import BUDGET_GROUPS, DEFAULT_BUDGET_FRACTION, make_day_set, relative_gap, run_method, summarise, total_cost
 
 import matplotlib
@@ -49,6 +49,7 @@ def main() -> None:
     parser.add_argument("--groups", nargs="+", choices=BUDGET_GROUPS, default=list(BUDGET_GROUPS))
     args = parser.parse_args()
     data_label = check_data_source(args)
+    out_dir = results_dir(args)
 
     day_rows = []
     for group in args.groups:
@@ -82,16 +83,16 @@ def main() -> None:
                       flush=True)
 
     summary_rows = summarise_rows(day_rows, args.groups, data_label)
-    write_csv(RESULTS_DIR / "t2_optimality_gap_days.csv", day_rows)
-    write_csv(RESULTS_DIR / "t2_optimality_gap_summary.csv", summary_rows)
-    plot(day_rows, args.groups, RESULTS_DIR / "t2_optimality_gap.png")
+    write_csv(out_dir / "t2_optimality_gap_days.csv", day_rows)
+    write_csv(out_dir / "t2_optimality_gap_summary.csv", summary_rows)
+    plot(day_rows, args.groups, out_dir / "t2_optimality_gap.png")
 
     for row in summary_rows:
         print(f"{row['group']:13s} {row['method']:10s} days={row['days_used']:4d} "
               f"excluded={row['days_excluded']:3d} mean={row['mean_gap_pct']:7.3f}% "
               f"median={row['median_gap_pct']:6.3f}% mean_abs={row['mean_abs_gap_rs']:7.2f} Rs "
               f"target<={row['target_pct']:.0f}% met={row['target_met']}")
-    print(f"Wrote T2 results to {RESULTS_DIR}.")
+    print(f"Wrote T2 results to {out_dir}.")
 
 
 def summarise_rows(day_rows: list[dict], groups: list[str], data_label: str) -> list[dict]:
@@ -148,7 +149,7 @@ def plot(day_rows: list[dict], groups: list[str], path) -> None:
         style_axes(ax)
         ax.legend(frameon=False, fontsize=9, loc="lower right")
     axes[0][0].set_ylabel("Share of days with gap at most x (%)")
-    fig.suptitle("T2: optimality gap against the ILP (synthetic days, illustrative prices)",
+    fig.suptitle(f"T2: optimality gap against the ILP ({data_label()})",
                  fontsize=10, color="#555555", x=0.01, ha="left")
     fig.tight_layout()
     fig.savefig(path, dpi=150)
