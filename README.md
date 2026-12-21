@@ -15,7 +15,8 @@ compares this rule with alternatives.
 | D | Mehreen | Sizes PV and battery and builds the monthly tables (`evaluate()`) | not merged yet | |
 
 Shared data types are in `src/common/types.py`. Open questions and every
-decision taken so far are in `OPEN_QUESTIONS.md`.
+decision taken so far are in `OPEN_QUESTIONS.md`. What is done, what is left and
+who takes it over: `PROJECT_STATUS.md`.
 
 ## How the stages connect
 
@@ -42,9 +43,63 @@ From the repository root, with Python 3.11 or newer:
    `python experiments/pipeline/run_pipeline.py` (about 15 minutes for 38 homes
    and two PV sizes; `--homes House9` for one home). Results go to
    `results/pipeline/`, notes in `results/pipeline/RESULTS_NOTES.md`.
-8. The frontend, showing every result and letting you run each stage live:
-   `pip install -e ".[app]"`, then `streamlit run app/Home.py` and open
-   http://localhost:8501. Pages: overview, data (Stage A), tariff and bill
-   calculator, monthly planner (Stage B), daily scheduler (Stage C), full
-   pipeline, and the notes and open questions. Result files that are missing are
-   named on the page with the command that makes them.
+8. The frontend: see "Running the app" below.
+
+## Running the app
+
+The app (`app/`) shows every result of the project and lets you run each stage
+live: pick a home and see its data, compute a bill, plan a year, or schedule a day.
+
+### First time
+
+From the repository root, with Python 3.11 or newer:
+
+```
+python -m venv .venv
+.venv\Scripts\activate            # Windows; on Linux or macOS: source .venv/bin/activate
+pip install -e ".[team,test,app]"
+```
+
+### Start it
+
+```
+streamlit run app/Home.py
+```
+
+Then open http://localhost:8501 in a browser (it usually opens by itself). Stop
+it with Ctrl+C in the terminal. To use another port:
+`streamlit run app/Home.py --server.port 8600`.
+
+### What works without the data
+
+- **Works straight after cloning:** every saved result (all tables and charts
+  from `results/`), the tariff page and bill calculator, and the notes.
+- **Needs the Stage A data:** the live parts (one home's data, planning one
+  home's year, scheduling one day). `data/` is not in git. Download PRECON into
+  `data/raw/precon/` (links in `README_part1.md`), then run
+  `python experiments/part1/time_stage_a.py` once (about a minute). Planning a
+  home with real Stage C tables also needs
+  `python experiments/pipeline/run_pipeline.py` once (about 15 minutes).
+
+A page that cannot find a file names it, with the command that makes it.
+
+### Pages
+
+| Page | Shows | Try |
+|---|---|---|
+| Home | What the project is, who did what, headline numbers | |
+| Data (Stage A) | All homes, monthly use against 200 units, appliance detection, checks | Pick a home and a month |
+| Tariff | Rates and the jump in the bill at 200 units | Bill calculator |
+| Monthly planner (Stage B) | Policy comparison, planner against greedy, speed | Plan one home's year live |
+| Daily scheduler (Stage C) | All Stage C experiments, synthetic or real days (sidebar) | Schedule one real day live |
+| Full pipeline | Real homes through all stages, with and without solar | Pick a home |
+| Notes and open questions | Every notes file in the repository | |
+
+### If something goes wrong
+
+- `ModuleNotFoundError: streamlit` or `plotly`: run `pip install -e ".[app]"` in
+  the activated environment.
+- `ModuleNotFoundError: src`: start the app from the repository root.
+- A page shows an old number after a result file changed: press `C` in the app
+  (clear cache) and then `R` (rerun), or restart it.
+- Check that every page opens: `python -m pytest -q tests/app`.
