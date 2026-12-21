@@ -8,7 +8,15 @@ from pathlib import Path
 import pytest
 
 from src.stage_b.planner import plan_year
-from src.stage_b.policy import Policy, compare_planners, compare_policies, load_policies
+from src.common.tariff import bill, load_tariff
+from src.stage_b.policy import (
+    Policy,
+    ProtectedBand,
+    compare_planners,
+    compare_policies,
+    load_policies,
+    tariff_for,
+)
 from src.stage_b.synthetic import synthetic_tables
 
 REPO = Path(__file__).resolve().parents[2]
@@ -29,7 +37,30 @@ def test_load_policies():
     by = {p.name: p for p in pols}
     assert by["current"] == Policy("current", 200.0, 6)
     assert math.isinf(by["targeted_eligible"].L) and by["targeted_ineligible"].L == 0
-    assert main == ["current", "one_month", "raised_250"]
+    assert main == ["current", "one_month", "raised_250_low", "raised_250_high"]
+    assert by["current"].band is None
+    assert by["raised_250_low"].band == ProtectedBand(250.0, 13.01, 300.0)
+    assert by["raised_250_high"].band == ProtectedBand(250.0, 33.10, 350.0)
+
+
+def test_repo_tariff_stops_at_200_and_bands_bill_201_to_250():
+    t = load_tariff(str(REPO / "config" / "tariffs.yaml"))
+    assert t.protected.max_units == 200
+    by = {p.name: p for p in load_policies(REPO / "config" / "policies.yaml")[0]}
+    low = tariff_for(by["raised_250_low"], t)
+    high = tariff_for(by["raised_250_high"], t)
+    base = 100 * 10.54 + 100 * 13.01
+    assert bill(230, True, 0, 1, low) == pytest.approx(base + 30 * 13.01 + 300)
+    assert bill(230, True, 0, 1, high) == pytest.approx(base + 30 * 33.10 + 350)
+    # The band does not change bills at or below 200 units, nor the shared tariff.
+    assert bill(150, True, 0, 1, high) == pytest.approx(bill(150, True, 0, 1, t))
+    assert t.protected.max_units == 200
+    assert tariff_for(by["current"], t) is t
+
+
+def test_band_must_extend_schedule(demo_tariff):
+    with pytest.raises(ValueError, match="not above"):
+        tariff_for(Policy("bad", 200, 6, ProtectedBand(150, 1.0, 1.0)), demo_tariff)
 
 
 def test_compare_policies(demo_tariff):
@@ -38,8 +69,11 @@ def test_compare_policies(demo_tariff):
             Policy("targeted_eligible", math.inf, 0), Policy("targeted_ineligible", 0, 0)]
     df = compare_policies(homes, tables, demo_tariff, pols, "synthetic")
     assert set(df.tables) == {"synthetic"}
-    # The demo protected schedule stops at 200 units, so L = 250 cannot be billed.
+    # Without a band the demo protected schedule stops at 200 units, so L = 250 cannot be billed.
     assert (df[df.policy == "raised_250"].status.str.contains("protected slab")).all()
+    banded = Policy("raised_250_band", 250, 6, ProtectedBand(250, 14.0, 500.0))
+    dfb = compare_policies(homes, tables, demo_tariff, [banded], "synthetic")
+    assert (dfb.status == "ok").all()
     ok = df[df.status == "ok"]
     low = ok[(ok.home_id == "low") & (ok.start == "protected_start")].set_index("policy")
     assert low.loc["current", "months_protected"] == 12

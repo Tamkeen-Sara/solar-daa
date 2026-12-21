@@ -17,15 +17,11 @@ protected:
   slabs:                   # list of [upper_units, rate_rs_per_kwh]
     - [100, 10.54]
     - [200, 13.01]
-    # Not in the SRO. Added so that the raised_250 scenario (L = 250) can be
-    # billed: units 201 to 250 at the 101 to 200 protected rate. Under the current
-    # policy (L = 200) this row is never used, because a month above 200 units is
-    # not compliant and so is billed on the standard schedule.
-    - [250, 13.01]
+    # The SRO stops at 200 units. The 201 to 250 band of the raised_250 scenarios
+    # is not here: it is added per scenario in config/policies.yaml.
   fixed_charge_rs_per_kw:  # by consumption slab, per kW of sanctioned load per month
     - [100, 200]
     - [200, 300]
-    - [250, 300]           # scenario extension, same as the 101 to 200 slab
 
 standard:
   slabs:

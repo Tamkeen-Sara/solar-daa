@@ -8,13 +8,13 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import pandas as pd
 import yaml
 
-from src.common.tariff import Tariff, subsidy_proxy
+from src.common.tariff import Slab, Tariff, subsidy_proxy
 from src.stage_b.planner import PlanResult, dp_plan, fixed_rule_plan, greedy_plan
 
 Table = dict[int, dict[int, float]]
@@ -22,12 +22,44 @@ TablesFn = Callable[[str, str], tuple[Table, Table, Table]]
 
 
 @dataclass(frozen=True)
+class ProtectedBand:
+    """Extra protected slab used by one scenario: units up to `upper` at `rate` Rs per kWh."""
+
+    upper: float
+    rate_rs_per_kwh: float
+    fixed_charge_rs_per_kw: float
+
+
+@dataclass(frozen=True)
 class Policy:
-    """Protected slab policy: limit L in units per month and memory k in months."""
+    """Protected slab policy: limit L in units per month and memory k in months.
+
+    band, when set, extends the protected schedule for this scenario only.
+    """
 
     name: str
     L: float
     k: int
+    band: ProtectedBand | None = None
+
+
+def tariff_for(policy: Policy, tariff: Tariff) -> Tariff:
+    """The tariff with the policy's extra protected band appended, if it has one."""
+    b = policy.band
+    if b is None:
+        return tariff
+    prot = tariff.protected
+    if b.upper <= prot.max_units:
+        raise ValueError(f"Policy {policy.name}: band upper {b.upper} is not above the "
+                         f"protected schedule limit of {prot.max_units} units.")
+    if prot.fixed_charge[-1].upper < prot.max_units:
+        raise ValueError(f"Policy {policy.name}: protected fixed charges stop below the "
+                         "last energy slab.")
+    name = f"{policy.name}.protected_band"
+    new = replace(prot,
+                  slabs=prot.slabs + (Slab(b.upper, b.rate_rs_per_kwh, name),),
+                  fixed_charge=prot.fixed_charge + (Slab(b.upper, b.fixed_charge_rs_per_kw, name),))
+    return replace(tariff, protected=new)
 
 
 def load_policies(path: str | Path = "config/policies.yaml") -> tuple[list[Policy], list[str]]:
@@ -38,7 +70,11 @@ def load_policies(path: str | Path = "config/policies.yaml") -> tuple[list[Polic
     for name, spec in raw["scenarios"].items():
         L = spec["L"]
         L = math.inf if isinstance(L, str) and L.strip().lower() in (".inf", "inf") else float(L)
-        pols.append(Policy(name=name, L=L, k=int(spec["k"])))
+        band = spec.get("protected_band")
+        if band is not None:
+            band = ProtectedBand(float(band["upper"]), float(band["rate_rs_per_kwh"]),
+                                 float(band["fixed_charge_rs_per_kw"]))
+        pols.append(Policy(name=name, L=L, k=int(spec["k"]), band=band))
     return pols, list(raw.get("main_scenarios", []))
 
 
@@ -69,17 +105,19 @@ def compare_policies(homes: Mapping[str, float], tables: TablesFn, tariff: Tarif
                 base = {"home_id": h, "policy": pol.name, "L": pol.L, "k": pol.k,
                         "s1": s1, "start": s1_name, "tables": table_label}
                 try:
-                    res = dp_plan(g, e, i, tariff, pol.L, pol.k, s1, kw)
+                    t = tariff_for(pol, tariff)
+                    res = dp_plan(g, e, i, t, pol.L, pol.k, s1, kw)
                 except ValueError as exc:
                     rows.append({**base, "status": str(exc)})
                     continue
-                rows.append({**base, "status": "ok", **_summary(res, tariff, kw)})
+                rows.append({**base, "status": "ok", **_summary(res, t, kw)})
     return pd.DataFrame(rows)
 
 
 def compare_planners(homes: Mapping[str, float], tables: TablesFn, tariff: Tariff,
                      policy: Policy, table_label: str) -> pd.DataFrame:
     """DP against greedy against fixed rule for one policy, from s1 = k and s1 = 0."""
+    tariff = tariff_for(policy, tariff)
     rows = []
     for h, kw in homes.items():
         g, e, i = tables(h, policy.name)

@@ -1,7 +1,22 @@
+# L is the protected limit in units per month, k the memory in months.
+# protected_band adds one slab to the protected schedule for that scenario only.
+# NEPRA has not announced a rate for units 201 to 250 under a 250 unit limit (the
+# proposal was raised in the Senate on 27 October 2026, no decision as of
+# December 2026), so raised_250 is run at two bounds:
+#   low:  units 201 to 250 at the 101 to 200 protected rate and fixed charge
+#   high: units 201 to 250 at the standard 201 to 300 rate and fixed charge, so the
+#         limit only changes who keeps protected rates on their first 200 units
 scenarios:
   current:        {L: 200, k: 6}
   one_month:      {L: 200, k: 1}
-  raised_250:     {L: 250, k: 6}
+  raised_250_low:
+    L: 250
+    k: 6
+    protected_band: {upper: 250, rate_rs_per_kwh: 13.01, fixed_charge_rs_per_kw: 300}
+  raised_250_high:
+    L: 250
+    k: 6
+    protected_band: {upper: 250, rate_rs_per_kwh: 33.10, fixed_charge_rs_per_kw: 350}
   targeted_eligible:     {L: .inf, k: 0}   # income-targeted subsidy, eligible household
   targeted_ineligible:   {L: 0,    k: 0}   # income-targeted subsidy, not eligible
-main_scenarios: [current, one_month, raised_250]
+main_scenarios: [current, one_month, raised_250_low, raised_250_high]

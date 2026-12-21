@@ -154,9 +154,11 @@ proxy is the standard bill minus the protected bill, summed over protected month
 | current | unprotected | 178,784 | 135,496 | 0.0 | 0 | 0 | 68,357 |
 | one_month (L 200, k 1) | protected | 154,618 | 106,891 | 5.2 | 34 | 15,542 | 80,465 |
 | one_month | unprotected | 157,065 | 110,222 | 4.4 | 33 | 13,120 | 80,363 |
-| raised_250 (L 250, k 6) | protected | 158,904 | 111,966 | 4.5 | 32 | 19,445 | 71,750 |
-| raised_250 | unprotected | 174,557 | 135,496 | 0.7 | 7 | 3,111 | 70,384 |
-| targeted_eligible (L inf, k 0) | n/a | 144,198 | 97,826 | 7.4 | 36 | 33,156 | 75,044 |
+| raised_250_low (L 250, k 6, band at 13.01) | protected | 158,904 | 111,966 | 4.5 | 32 | 19,445 | 71,750 |
+| raised_250_low | unprotected | 174,557 | 135,496 | 0.7 | 7 | 3,111 | 70,384 |
+| raised_250_high (L 250, k 6, band at 33.10) | protected | 161,510 | 114,515 | 4.5 | 32 | 15,634 | 72,209 |
+| raised_250_high | unprotected | 175,379 | 135,496 | 0.7 | 6 | 2,426 | 70,080 |
+| targeted_eligible (L inf, k 0) | n/a | 150,258 | 103,504 | 6.3 | 35 | 18,992 | 81,770 |
 | targeted_ineligible (L 0, k 0) | n/a | 178,784 | 135,496 | 0.0 | 0 | 0 | 68,357 |
 
 - Under the current policy, a home that starts unprotected never regains
@@ -165,11 +167,17 @@ proxy is the standard bill minus the protected bill, summed over protected month
 - The six-month memory matters most at the start of the year. Shortening it to
   one month (one_month) lifts protected months from 0 to 4.4 for an unprotected
   start and cuts the mean bill by Rs21,719.
-- Raising L to 250 adds about one protected month for a protected start and
-  nearly doubles the subsidy proxy (Rs19,445 against Rs10,081).
-- The income-targeted eligible case gives the largest subsidy (Rs33,156) and
-  the lowest bills; the ineligible case equals the current policy from an
-  unprotected start.
+- NEPRA has not announced a rate for units 201 to 250 under a 250 unit limit,
+  so the scenario is run at two bounds: the 101 to 200 protected rate (low) and
+  the standard 201 to 300 rate (high). Either way, raising L to 250 adds about
+  one protected month for a protected start (3.4 to 4.5), because the first 200
+  units stay at protected rates and the bill is telescopic instead of whole
+  bill. The subsidy proxy rises from Rs10,081 to between Rs15,634 (high) and
+  Rs19,445 (low); the mean bill falls by Rs2,804 (high) to Rs5,409 (low).
+- The income-targeted eligible case gives protected rates in every month whose
+  imports fit the 200 unit protected schedule, with no memory. It gives the
+  lowest bills (Rs150,258) and a subsidy proxy of Rs18,992. The ineligible case
+  equals the current policy from an unprotected start.
 - These figures are for homes without PV. With solar, imports fall and more
   months become compliant, so they should be rerun on real tables
   (`--tables real`) once `evaluate()` exists.

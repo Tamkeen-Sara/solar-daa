@@ -30,15 +30,23 @@ need updating.
 
 ## 2. Scenario rules (decided)
 
-- **`raised_250` (L = 250).** Units 201 to 250 on the protected schedule are
-  charged at the 101 to 200 protected rate (13.01) with the Rs300 per kW fixed
-  charge, added as a third protected row in `config/tariffs.yaml`. This is a
-  policy scenario, not a published rate. It cannot affect the current policy,
-  because a month above L = 200 is not compliant and is billed on the standard
-  schedule.
+- **`raised_250` (L = 250), run at two bounds.** A 250 unit limit was proposed
+  by the Power Minister in the Senate on 27 October 2026; as of December 2026
+  there is no decision and no announced rate for units 201 to 250 (reported by
+  primeupdates.pk). The band is therefore not in `config/tariffs.yaml`, which
+  now holds only the SRO schedule (protected up to 200 units). Each scenario adds
+  it in `config/policies.yaml`:
+  - `raised_250_low`: 201 to 250 at the 101 to 200 protected rate (13.01) and
+    Rs300 per kW fixed charge, the most generous reading.
+  - `raised_250_high`: 201 to 250 at the standard 201 to 300 rate (33.10) and
+    Rs350 per kW fixed charge, so the higher limit only keeps protected rates on
+    the first 200 units.
+  A real rate, once notified, will most likely lie between the two. Replace both
+  with one `raised_250` scenario at that rate.
 - **`targeted_eligible` (L = inf, k = 0).** A month is protected when its imports
-  fit the protected schedule (now up to 250 units); larger months are billed on
-  the standard schedule.
+  fit the SRO protected schedule (up to 200 units); larger months are billed on
+  the standard schedule. Before this change it silently used the 250 unit band,
+  which inflated its subsidy (Rs33,156 against Rs18,992 now).
 - **`targeted_ineligible` (L = 0).** No month is ever protected, including months
   with zero imports (House3 has two). Implemented in `src/stage_b/planner.py`.
 
@@ -138,7 +146,10 @@ Other choices to confirm:
 `data/processed/stage_b_tables/{home_id}_{policy}.pkl`, holding a dict with keys
 `gamma`, `exports` and `imports` (each `[month][cap]`, as in Section 3 of the
 handoff). Please agree this file format with Mehreen, or tell me the function to
-call instead.
+call instead. The policy names are now those in `config/policies.yaml`, so the
+handoff's `raised_250` is split into `raised_250_low` and `raised_250_high`.
+Both have L = 250 and k = 6, and only the price of units 201 to 250 differs, so
+their tables are the same: the same pickle can be saved under both names.
 
 ## 10. Manual downloads
 
