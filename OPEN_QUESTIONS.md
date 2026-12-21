@@ -25,8 +25,8 @@ billasaan.pk (the "GoP variable" column). The SRO PDF itself was not read.
 Rejected source: lescobillcheck.pk gives different rates and fixed charges and
 cites no SRO. Sources also disagree on the six-month rule; k = 6 comes from the
 handoff. A review petition against the per-kW fixed charges is reported as
-pending, and the next rebasing is due by 15 January 2027, so the values may
-need updating.
+pending. The next rebasing is due by 15 January 2027, after the project ends, so
+the values are not revisited (decided 2026-12-21).
 
 ## 2. Scenario rules (decided)
 
@@ -57,11 +57,11 @@ need updating.
   than imputed, because imputing a missing summer month would decide its
   compliance. They remain in all Stage A outputs. House30 has 17 months; its
   monthly demand is the mean over both years for each calendar month.
-- **House35 is not in the public archives (manual step).** The opendata.com.pk
-  mirror (`precon-house-31-42.rar`) contains House31 to House34 and House36 to
-  House42. To get House35, request the full dataset through the form linked at
-  https://web.lums.edu.pk/~eig/precon.html, save it as
-  `data/raw/precon/House35.csv` and rerun `python experiments/part1/time_stage_a.py`.
+- **House35 is left out (decided 2026-12-21).** The opendata.com.pk mirror
+  (`precon-house-31-42.rar`) contains House31 to House34 and House36 to House42.
+  House35 is only available through a request form
+  (https://web.lums.edu.pk/~eig/precon.html), and the project uses the 41 public
+  homes.
 - **The public files are already cleaned.** Every home is on a complete 1-minute
   grid with no missing, duplicate, out-of-order or negative readings, so the
   cleaning report shows zeros. Gap handling is still implemented and tested.

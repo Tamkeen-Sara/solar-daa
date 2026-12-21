@@ -18,7 +18,7 @@ Source: `experiments/part1/time_stage_a.py` (writes `cleaning_report.csv` and
 `homes_summary.csv`).
 
 - 41 of the 42 PRECON homes are available from the public mirror. House35 is not
-  in the archives.
+  in the archives and is left out.
 - 38 homes cover 1 June 2018 to 31 May 2019 (365 days). House1 has 321 days,
   House6 has 199 days and House38 has 253 days. House30 has 514 days, from
   1 January 2018. In total 14,792 home-days are kept.

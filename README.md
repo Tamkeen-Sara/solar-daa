@@ -30,7 +30,7 @@ directly from Stage C, with a PV size given by hand and no battery.
 
 From the repository root, with Python 3.11 or newer:
 
-1. Install: `pip install -e ".[team,test]"`. `pulp` is kept below version 4,
+1. Install: `pip install -e ".[team,test,app]"`. `pulp` is kept below version 4,
    because version 4 no longer includes the CBC solver Stage C uses.
 2. Download PRECON into `data/raw/precon/` (links in `README_part1.md`).
 3. Build the Stage A caches: `python experiments/part1/time_stage_a.py` (about a minute).
@@ -42,3 +42,9 @@ From the repository root, with Python 3.11 or newer:
    `python experiments/pipeline/run_pipeline.py` (about 15 minutes for 38 homes
    and two PV sizes; `--homes House9` for one home). Results go to
    `results/pipeline/`, notes in `results/pipeline/RESULTS_NOTES.md`.
+8. The frontend, showing every result and letting you run each stage live:
+   `pip install -e ".[app]"`, then `streamlit run app/Home.py` and open
+   http://localhost:8501. Pages: overview, data (Stage A), tariff and bill
+   calculator, monthly planner (Stage B), daily scheduler (Stage C), full
+   pipeline, and the notes and open questions. Result files that are missing are
+   named on the page with the command that makes them.

@@ -35,7 +35,7 @@ curl -LO $B/5bf71f89-6e38-4325-b021-d9121400c355/download/metadata.csv
 
 Extract every archive into `data/raw/precon/` so that the files sit at
 `data/raw/precon/House1.csv` and so on (`bsdtar -xf <archive>`, 7-Zip or WinRAR
-all work). House35 is not in the public archives; see `OPEN_QUESTIONS.md`.
+all work). House35 is not in the public archives and is left out; see `OPEN_QUESTIONS.md`.
 
 ### PVGIS (solar)
 
