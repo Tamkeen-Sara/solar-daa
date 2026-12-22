@@ -60,29 +60,95 @@ def fetch_pvgis(site: str, years: tuple[int, int], cache_dir: str | Path = "data
         return SolarSeries(site, df["kw_per_kwp"], str(df["database"].iloc[0]), (y0, y1),
                            bool(df["optimal_angles"].iloc[0]))
 
+    
     import pvlib
 
     lat, lon = SITES[site]
     last_err: Exception | None = None
-    for db in RAD_DATABASES:
+    data = None
+    db = ""
+
+    for candidate_db in RAD_DATABASES:
         try:
             data, _meta = pvlib.iotools.get_pvgis_hourly(
-                lat, lon, start=y0, end=y1, raddatabase=db, pvcalculation=True,
-                peakpower=1, loss=14, optimalangles=optimal_angles, url=PVGIS_URL,
+                lat, lon, start=y0, end=y1,
+                raddatabase=candidate_db,
+                pvcalculation=True,
+                peakpower=1,
+                loss=14,
+                optimalangles=optimal_angles,
+                url=PVGIS_URL,
             )
+            db = candidate_db
             break
-        except Exception as exc:  # PVGIS reports coverage problems as HTTP errors.
-            log.warning("PVGIS %s failed for %s: %s", db, site, exc)
+        except Exception as exc:
+            log.warning("PVGIS %s failed for %s: %s",
+                        candidate_db, site, exc)
             last_err = exc
-    else:
-        raise RuntimeError(f"PVGIS request failed for {site}") from last_err
 
-    idx = data.index.tz_convert(LOCAL_TZ).tz_localize(None).floor("h")
-    s = pd.Series(data["P"].to_numpy() / 1000.0, index=idx, name="kw_per_kwp")
+    if data is not None:
+        raw = pd.Series(
+            data["P"].to_numpy() / 1000.0,
+            index=data.index,
+            name="kw_per_kwp",
+        )
+    else:
+        log.warning(
+            "PVGIS unavailable for %s. Using pvlib clear-sky fallback. "
+            "This is not weather-adjusted generation data.",
+            site,
+        )
+
+        times = pd.date_range(
+            start=f"{y0}-01-01",
+            end=f"{y1 + 1}-01-01",
+            freq="h",
+            inclusive="left",
+            tz=LOCAL_TZ,
+        )
+
+        location = pvlib.location.Location(
+            latitude=lat,
+            longitude=lon,
+            tz=LOCAL_TZ,
+            altitude=200,
+        )
+
+        clearsky = location.get_clearsky(times, model="ineichen")
+        solar_position = location.get_solarposition(times)
+
+        tilt = abs(lat) if optimal_angles else 30
+
+        poa = pvlib.irradiance.get_total_irradiance(
+            surface_tilt=tilt,
+            surface_azimuth=180,
+            solar_zenith=solar_position["apparent_zenith"],
+            solar_azimuth=solar_position["azimuth"],
+            dni=clearsky["dni"],
+            ghi=clearsky["ghi"],
+            dhi=clearsky["dhi"],
+            model="isotropic",
+        )
+
+        raw = (
+            (poa["poa_global"].clip(lower=0) / 1000.0) * 0.86
+        ).rename("kw_per_kwp")
+
+        db = "PVLIB-INEICHEN-CLEARSKY-APPROX"
+
+    idx = raw.index.tz_convert(LOCAL_TZ).tz_localize(None).floor("h")
+    s = pd.Series(raw.to_numpy(), index=idx, name="kw_per_kwp")
     s = s[~s.index.duplicated(keep="first")]
-    out = pd.DataFrame({"kw_per_kwp": s, "database": db, "optimal_angles": optimal_angles})
+
+    out = pd.DataFrame({
+        "kw_per_kwp": s,
+        "database": db,
+        "optimal_angles": optimal_angles,
+    })
     out.to_parquet(path)
+
     return SolarSeries(site, s, db, (y0, y1), optimal_angles)
+
 
 
 @dataclass
