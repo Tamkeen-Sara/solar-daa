@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import json
+import os
 import pickle
+import subprocess
 import sys
+from collections import deque
 from pathlib import Path
 
 import pandas as pd
@@ -20,6 +23,8 @@ RES2 = REPO / "results" / "part2"
 RESP = REPO / "results" / "pipeline"
 PROCESSED = REPO / "data" / "processed"
 TABLES = PROCESSED / "stage_b_tables_provisional"
+TABLES_D = PROCESSED / "stage_b_tables_stage_d"
+RESD = REPO / "results" / "stage_d"
 
 # Categorical slots in fixed order (validated default palette, light mode).
 SERIES = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"]
@@ -47,11 +52,62 @@ METHOD_LABEL = {"greedy": "Greedy", "greedy_sa": "Greedy + annealing", "ilp": "I
 SCHEDULE_COLOR = {"protected": SERIES[2], "standard": SERIES[1]}
 
 
-def page(title: str, intro: str) -> None:
-    """Page config, title and a one paragraph introduction."""
-    st.set_page_config(page_title=f"{title} | Solar DAA", layout="wide")
-    st.title(title)
-    st.caption(intro)
+CSS = """
+<style>
+html, body, [class*="css"] { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+.block-container { max-width: 1280px; padding-top: 2.2rem; padding-bottom: 4rem; }
+.stAppDeployButton { display: none; }
+[data-testid="stSidebar"] { background: #f6f8fb; border-right: 1px solid #e6eaf0; }
+.hero { background: linear-gradient(135deg, #eaf3fe 0%, #f7fbff 55%, #ffffff 100%);
+        border: 1px solid #dde8f6; border-radius: 18px; padding: 26px 30px 22px;
+        margin-bottom: 1.4rem; }
+.hero .eyebrow { color: #1b64be; font-size: 0.78rem; font-weight: 700;
+                 letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+.hero h1 { font-size: 2.1rem; line-height: 1.2; margin: 0 0 8px; padding: 0; color: #12233d; }
+.hero p { color: #45556b; font-size: 1.0rem; line-height: 1.55; margin: 0; max-width: 980px; }
+[data-testid="stMetric"] { background: #ffffff; border: 1px solid #e6eaf0; border-radius: 14px;
+                           padding: 14px 18px; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04); }
+[data-testid="stMetricLabel"] p { color: #5b6b80; font-weight: 600; }
+[data-testid="stMetricValue"] { color: #12233d; }
+.stTabs [data-baseweb="tab-list"] { gap: 4px; border-bottom: 1px solid #e6eaf0; }
+.stTabs [data-baseweb="tab"] { font-weight: 600; padding: 8px 14px; border-radius: 10px 10px 0 0; }
+.stTabs [aria-selected="true"] { background: #eef5fe; }
+[data-testid="stDataFrame"] { border-radius: 12px; overflow: hidden; }
+[data-testid="stExpander"] { border-radius: 12px; }
+.section-title { font-size: 1.25rem; font-weight: 700; color: #12233d; margin: 1.6rem 0 0.2rem; }
+.section-note { color: #5b6b80; margin-bottom: 0.6rem; }
+.step { background: #ffffff; border: 1px solid #e6eaf0; border-radius: 14px; padding: 14px 16px;
+        height: 100%; box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04); }
+.step .tag { display: inline-block; font-size: 0.72rem; font-weight: 700; color: #ffffff;
+             border-radius: 999px; padding: 2px 10px; margin-bottom: 8px; }
+.step h4 { margin: 0 0 4px; font-size: 1.02rem; color: #12233d; }
+.step p { margin: 0; color: #5b6b80; font-size: 0.9rem; line-height: 1.45; }
+.pill { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 0.78rem;
+        font-weight: 600; background: #eef5fe; color: #1b64be; margin-right: 6px; }
+</style>
+"""
+
+
+def inject_css() -> None:
+    st.markdown(CSS, unsafe_allow_html=True)
+
+
+def page(title: str, intro: str, eyebrow: str = "Solar DAA") -> None:
+    """Header card with a small label, the title and a one paragraph introduction."""
+    inject_css()
+    st.markdown(f'<div class="hero"><div class="eyebrow">{eyebrow}</div><h1>{title}</h1>'
+                f"<p>{intro}</p></div>", unsafe_allow_html=True)
+
+
+def section(title: str, note: str = "") -> None:
+    st.markdown(f'<div class="section-title">{title}</div>'
+                + (f'<div class="section-note">{note}</div>' if note else ""),
+                unsafe_allow_html=True)
+
+
+def step_card(tag: str, color: str, title: str, body: str) -> str:
+    return (f'<div class="step"><span class="tag" style="background:{color}">{tag}</span>'
+            f"<h4>{title}</h4><p>{body}</p></div>")
 
 
 def style(fig: go.Figure, *, y: str = "", x: str = "", height: int = 380,
@@ -139,6 +195,49 @@ def provisional_tables(home: str, pv: float):
     with p.open("rb") as fh:
         d = pickle.load(fh)
     return d["gamma"], d["exports"], d["imports"]
+
+
+def stage_d_designs() -> list[str]:
+    """Stage D designs with saved results, newest first."""
+    if not RESD.exists():
+        return []
+    return [p.name for p in sorted(RESD.iterdir(), key=lambda p: p.stat().st_mtime, reverse=True)
+            if (p / "policy_comparison.csv").exists()]
+
+
+def design_label(design: str) -> str:
+    """pv5_batt10kWh_p3kW -> PV 5 kW, battery 10 kWh at 3 kW."""
+    try:
+        pv, batt, pw = design.split("_")
+        kwh = batt[4:-3]
+        if float(kwh) == 0:
+            return f"PV {pv[2:]} kW, no battery"
+        return f"PV {pv[2:]} kW, battery {kwh} kWh at {pw[1:-2]} kW"
+    except ValueError:
+        return design
+
+
+def run_script(args: list[str], *, lines: int = 40) -> int:
+    """Run `python <args>` from the repository root and stream its output into the page."""
+    st.code("python " + " ".join(args), language="bash")
+    box = st.empty()
+    tail: deque[str] = deque(maxlen=lines)
+    env = {**os.environ, "PYTHONUNBUFFERED": "1", "PYTHONIOENCODING": "utf-8"}
+    with st.spinner("Running..."):
+        proc = subprocess.Popen([sys.executable, *args], cwd=REPO, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT, text=True, encoding="utf-8",
+                                errors="replace", env=env)
+        assert proc.stdout is not None
+        for line in proc.stdout:
+            tail.append(line.rstrip())
+            box.code("\n".join(tail) or "(no output yet)", language=None)
+        code = proc.wait()
+    if code == 0:
+        st.success("Finished. Pages now read the new results.")
+        st.cache_data.clear()
+    else:
+        st.error(f"Stopped with exit code {code}. The last lines of output are above.")
+    return code
 
 
 def no_data_note() -> None:

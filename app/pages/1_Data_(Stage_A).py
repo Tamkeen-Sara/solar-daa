@@ -8,7 +8,7 @@ from _shared import (
     RES1, SERIES, cached_homes, csv, home_data, meta, need, no_data_note, page, show, style,
 )
 
-page("Data (Stage A)",
+page("Data and appliance runs", eyebrow="Stage A, Tamkeen", intro=
      "One year of 1 minute smart meter readings per Lahore home (PRECON), cleaned, split into "
      "load that must run when it runs (fridge, fans, AC) and appliance runs that can be moved "
      "(water pump, washing machine), plus hourly sunlight from PVGIS.")

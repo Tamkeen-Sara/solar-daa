@@ -1,4 +1,4 @@
-# Project status and hand-over (21 December 2026)
+# Project status and hand-over (22 December 2026)
 
 Solar, battery and load scheduling under Pakistan's 2026 NEPRA rules. Repository:
 https://github.com/Tamkeen-Sara/solar-daa (branch `main`). How to install, run
@@ -6,13 +6,13 @@ everything and open the app: `README.md`.
 
 ## In one paragraph
 
-Stages A, B and C and the tariff are done, merged and running together on real
-homes. Stage D (sizing and battery, `evaluate()`) is the only stage not built.
-Until it exists, a stand-in (`src/pipeline/`) builds Stage B's monthly tables
-straight from Stage C, with a hand-picked solar size and no battery, so the whole
-chain already runs end to end. 173 tests pass. A Streamlit app (`app/`) shows
-every result and runs each stage live. What is left is Stage D, a final run with
-it, a few team decisions, and the report.
+All four stages and the tariff are done, merged and running together on real
+homes. Mehreen's Stage D (battery dispatch, `evaluate()`, sizing) is merged; its
+run over 38 homes with 5 kW of solar and no battery matches the earlier pipeline
+exactly. 187 tests pass. The Streamlit app (`app/`) shows every result, including
+Stage D, and every script can be started from it (Run anything page). What is
+left: the team agrees battery values and capital costs, runs Stage D with them,
+settles a few decisions, and writes the report.
 
 ## What has been done
 
@@ -29,7 +29,22 @@ it, a few team decisions, and the report.
 | Merge | Sana's branch merged into `main`; `pulp` pinned below 4 so the CBC solver Stage C needs is bundled | `pyproject.toml` | All tests pass together |
 | Stage A to C to B link | Runs Stage C on every real day under a range of monthly caps and builds Stage B's tables (stand-in for `evaluate()`) | `src/pipeline/stage_c_tables.py`, `experiments/pipeline/run_pipeline.py` | 38 homes, PV 0 and 5 kW, about 20 s per home |
 | Real days for Stage C | Sana's experiment scripts accept `--data real --home <id>` | `src/pipeline/real_days.py`, `experiments/part2/_common.py` | 7 of 9 scripts run on real days |
-| App | Streamlit frontend: every result plus live runs of each stage | `app/`, `.streamlit/` | Every page tested |
+| App | Streamlit frontend: overview, a page per stage (Stage D included), every result, live runs, and a page that starts any script | `app/`, `.streamlit/` | Every page tested through the router |
+
+### Mehreen: Stage D, battery and sizing
+
+| Piece | What it does | Where |
+|---|---|---|
+| Battery dispatch | DP over battery charge levels, hour by hour, after Stage C has placed the day's runs; grid cost plus wear is lowest | `src/stage_d/battery.py` |
+| `evaluate()` | Builds Stage B's monthly tables (with battery) and plans the year | `src/stage_d/evaluate.py` |
+| Sizing | Evaluates a list of PV and battery designs with their capital costs and picks the cheapest over the lifetime | `src/stage_d/sizing.py` |
+| Real-data run | All homes, one design, every policy | `experiments/stage_d/run_real.py`, `results/stage_d/` |
+
+No battery values or prices are assumed in the code. Note: Stage D also changed
+`src/stage_a/solar.py` so that, if PVGIS cannot be reached, solar falls back to a
+pvlib clear-sky estimate labelled `PVLIB-INEICHEN-CLEARSKY-APPROX`. The solar cache
+behind every result so far is real PVGIS-ERA5 data (`data/raw/pvgis/`); check
+the `database` column if the cache is rebuilt.
 
 ### Sana: Stage C, daily scheduling
 
@@ -75,41 +90,17 @@ protected start, means over 38 homes):
 
 ## What is left
 
-### 1. Stage D and `evaluate()` (Mehreen, the main remaining piece)
+### 1. Battery values and capital costs (everyone, then a Stage D run)
 
-Not in the repository yet. Planned files: `src/stage_d/`, `src/sizing/`,
-`src/evaluate.py`, `config/catalogue.yaml`.
+Stage D is built and merged, but has only been run without a battery, because the
+team has not agreed battery values. Needed per candidate battery: number of
+levels, kWh per level, power in kW, charge and discharge efficiency, wear in Rs
+per kWh, and capital cost in Rs (also for PV sizes). With these:
 
-**What Stage B needs from it.** Three tables per home, system and policy, keyed
-`[month][cap]`, with cap an integer number of units:
-
-- `gamma[m][u]`: comfort cost plus battery wear in Rs. It excludes export credit,
-  and is `inf` if cap u cannot be met.
-- `exports[m][u]`: kWh exported.
-- `imports[m][u]`: kWh imported. This must be at most u.
-
-**How to hand them over.** Two options:
-
-- Call `src.stage_b.planner.dp_plan(gamma, exports, imports, tariff, L, k, s1,
-  sanctioned_kw)` directly.
-- Save one pickle per home and policy at
-  `data/processed/stage_b_tables/{home_id}_{policy}.pkl`, holding a dict with keys
-  `gamma`, `exports` and `imports`. Then run
-  `python experiments/part1/policy_comparison.py --tables real`.
-
-Both `raised_250_low` and `raised_250_high` can use the same tables.
-
-**Starting point.** `src/pipeline/stage_c_tables.py` already does the Stage C part:
-
-- It splits a monthly cap into daily budgets.
-- It calls `schedule_day` for each day.
-- It sums the days into the three tables.
-
-Stage C's `DaySchedule` gives imports and exports before any battery, so the
-battery dispatch goes after the `schedule_day` call. Sizing then loops over PV
-and battery sizes from the catalogue.
-
-**When it is done.** Rerun the steps listed under "What to do next", step 2.
+- `python experiments/stage_d/run_real.py --pv-kw <kW> --battery-levels ...` for
+  each design, or the same from the app's Run anything page.
+- The app's Battery and sizing page compares saved designs and runs the sizing
+  search over the candidates typed in.
 
 ### 2. Decisions the team still has to take
 
@@ -118,7 +109,7 @@ and battery sizes from the catalogue.
 | Comfort costs: Rs per hour of waiting and Rs per dropped run, per appliance | They decide how readily appliances are moved or dropped; now placeholders | `config/appliances.yaml` (`defer_weight`, `drop_penalty`) |
 | Sana's items to confirm: annealing defaults, knapsack weight unit, greedy cost reading, ILP deferral form, load above `p_max` | Algorithm details the report states | OPEN_QUESTIONS.md, Stage C items 3 to 8 |
 | Price of units 201 to 250 | NEPRA has not set it; both bounds are reported | Only if NEPRA announces one: `config/policies.yaml` |
-| Real solar sizes | Now 0 and 5 kW by hand | Comes from Stage D sizing |
+| Battery and PV designs with capital costs | Stage D sizing needs them; nothing is assumed | Stage D runs and the app's sizing tab |
 
 ### 3. Settled, nothing to do
 
@@ -131,29 +122,25 @@ and battery sizes from the catalogue.
 
 ## What to do next, in order
 
-1. **Mehreen:** build Stage D and `evaluate()` as above. Push to a branch, then
-   merge into `main`.
-2. **Whoever merges Stage D:**
-   - Run `python -m pytest -q`.
-   - Produce the real tables and run
-     `python experiments/part1/policy_comparison.py --tables real`.
-   - Update `results/pipeline/RESULTS_NOTES.md` with solar and battery sized by
-     Stage D.
-   - Add a page for Stage D to the app (`app/pages/`) and the Stage D outputs to
-     the Full pipeline page.
+1. **Everyone:** agree battery values, capital costs and comfort costs
+   (`config/appliances.yaml`).
+2. **Mehreen:** run Stage D for each agreed design
+   (`experiments/stage_d/run_real.py`) and the sizing search; update
+   `results/pipeline/RESULTS_NOTES.md` or add Stage D notes with the sized system.
 3. **Sana:**
    - Confirm or change Stage C items 3 to 8.
    - Optionally, run the Stage C experiments on the other real homes with
      movable runs: `--data real --home House16` (also House21, House29, House32,
      House36 and House37).
-4. **Everyone:**
-   - Agree comfort cost values and put them in `config/appliances.yaml`.
-   - Rerun `python experiments/pipeline/run_pipeline.py`, or the Stage D run.
+4. **Whoever changes a result:** run `python -m pytest -q`, then check the app
+   (`streamlit run app/Home.py`); new Stage D designs appear in the design list
+   by themselves.
 5. **Report:** draw on these files:
    - `results/part1/RESULTS_NOTES.md`
    - `results/part2/RESULTS_NOTES.md`
    - `results/part2/real/House9_pv5/RESULTS_NOTES.md`
    - `results/pipeline/RESULTS_NOTES.md`
+   - `results/stage_d/`
    - `OPEN_QUESTIONS.md`, for the decisions and their reasons
 
    The figures are in `results/` and in the app.
@@ -168,5 +155,5 @@ and battery sizes from the catalogue.
   - `OPEN_QUESTIONS.md`: each stage has its own section.
 - **Data:** `data/` is not in git. Download PRECON and build the caches as in
   `README.md`.
-- **Labels:** every result based on synthetic data, or on the stand-in for Stage
-  D, is labelled as such. Keep doing that.
+- **Labels:** every result based on synthetic data, or run without a battery, is
+  labelled as such. Keep doing that.

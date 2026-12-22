@@ -14,7 +14,7 @@ from src.stage_b.synthetic import synthetic_tables
 
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
-page("Monthly planner (Stage B)",
+page("Monthly planner", eyebrow="Stage B, Tamkeen", intro=
      "For each month the planner picks a cap on grid imports. Lower caps cost comfort (moved or "
      "dropped appliances); staying at or under the policy limit keeps the home protected, and "
      "under the six month rule one bad month loses protection for six months. A dynamic "

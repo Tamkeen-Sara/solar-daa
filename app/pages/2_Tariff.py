@@ -7,7 +7,7 @@ from _shared import SCHEDULE_COLOR, SERIES, page, policies, rs, show, style, tar
 from src.common.tariff import bill, energy_charge, fixed_charge
 from src.stage_b.policy import tariff_for
 
-page("Tariff",
+page("Tariff and bill calculator", eyebrow="Tariff, Tamkeen", intro=
      "Domestic bills under S.R.O. 279(I)/2026 (12 February 2026). Protected homes pay each slab "
      "at its own rate. Everyone else pays every unit at the rate of the slab the month lands "
      "in, so crossing a slab boundary raises the price of all units. Taxes and fuel "

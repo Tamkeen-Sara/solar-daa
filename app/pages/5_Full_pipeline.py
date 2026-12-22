@@ -5,11 +5,12 @@ from _shared import POLICY_LABEL, POLICY_ORDER, SERIES, csv, need, page, rs, sho
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 HOW = "python experiments/pipeline/run_pipeline.py"
 
-page("Full pipeline: real homes, Stage A to C to B",
+page("Full pipeline without a battery", eyebrow="Stages A, C and B on real homes", intro=
      "Every real day of each full-year home is scheduled by Stage C under a range of monthly "
      "import caps; the days are summed into monthly tables, and the Stage B planner plans the "
-     "year under each policy. This stands in for Stage D until it is merged: the solar size is "
-     "set by hand (0 or 5 kW) and there is no battery.")
+     "year under each policy, at 0 and 5 kW of solar and without a battery. It was built "
+     "before Stage D and now serves as a cross-check: Stage D with no battery gives exactly "
+     "these numbers. Battery designs are on the Stage D page.")
 
 pc = csv("results/pipeline/policy_comparison.csv")
 pl = csv("results/pipeline/planner_comparison.csv")

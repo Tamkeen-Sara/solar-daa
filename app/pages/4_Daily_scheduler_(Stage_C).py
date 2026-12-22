@@ -14,7 +14,7 @@ from src.stage_c.model import build_day_schedule
 from src.stage_c.schedule import schedule_day
 from src.stage_c.synthetic import budget_from_fraction
 
-page("Daily scheduler (Stage C, Sana)",
+page("Daily scheduler", eyebrow="Stage C, Sana", intro=
      "Given one day's fixed load, solar and movable appliance runs, Stage C picks a start time "
      "for each run inside its allowed window, trading electricity cost against the comfort "
      "cost of waiting. If the day has an import budget, it drops the least valuable runs until "
